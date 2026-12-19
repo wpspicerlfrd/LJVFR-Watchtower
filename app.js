@@ -12,8 +12,8 @@ const DEPARTMENT_CONFIG = {
   station: '531 Lake Jericho Rd, Smithfield, KY',
   apparatus: {
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
-    '6688': { label: 'Squad / Rescue 6688', role: 'MVA / Rescue / Support' },
-    '6691': { label: 'Engine / Utility 6691', role: 'EMS / Manpower / Support' },
+    '6688': { label: 'Rescue 6688', role: 'MVA / Rescue / Support' },
+    '6691': { label: 'Utility 6691', role: 'EMS / Manpower / Support' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' }
   }
@@ -30,13 +30,13 @@ const QRH_CARDS = [
     specialConsiderations: {
       unit: '6622',
       defaultActive: true,
-      condition: 'Auto-respond on all reported structure fires (non-hydranted rural water supply).'
+      condition: 'Auto-respond on all reported structure fires (rural water supply).'
     },
     additionalUnits: ['6691', '6677', '6688'],
     decisionMatrix: [
       { condition: 'Working fire / heavy smoke or fire showing on arrival', action: 'Strike 2nd Alarm / Tanker Task Force immediately; establish rural water shuttle & dump site.' },
       { condition: 'Long rural driveway (>300 ft) or narrow bridge / weight limit', action: 'Stage Tanker 6622 & incoming tankers at road; lay LDH supply line in with Engine 6635.' },
-      { condition: 'Life hazard / trapped occupants reported by Post 5', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
+      { condition: 'Life hazard / trapped occupants reported by Campbellsburg', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
       { condition: 'Commercial, agricultural barn, or hazardous materials storage', action: 'Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone.' }
     ],
     checklist: [
@@ -60,7 +60,7 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'I-71 corridor or high-speed state highway (KY-53 / KY-153 / KY-146)', action: 'Establish upstream blocking position with Engine 6635; deploy traffic cones & high-vis vests.' },
       { condition: 'Confirmed entrapment / pin-in or heavy intrusion', action: 'Deploy hydraulic cutters/spreaders from 6688; pull 1¾" charged protection line.' },
-      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Methods / StatFlight on standby early; pre-designate Landing Zone (LZ).' },
+      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Ambulance on standby early; pre-designate Landing Zone (LZ).' },
       { condition: 'Commercial semi-truck, tanker, or unknown cargo placard', action: 'Approach uphill/upwind; check DOT ERG placard before closing within 300 ft.' }
     ],
     checklist: [
@@ -84,7 +84,7 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'Cardiac arrest / CPR in progress', action: 'Deploy AED + high-performance pit-crew CPR immediately; assign airway & compressor roles.' },
       { condition: 'Bariatric patient or difficult rural extraction (woods/ravine)', action: 'Request Brush 6677 / UTV and additional manpower early for Stokes basket carryout.' },
-      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Oldham/Henry County Sheriff clears scene; maintain visual exit.' },
+      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Law Enforcement clears scene; maintain visual exit.' },
       { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Medical standby if time-critical stroke/STEMI/trauma.' }
     ],
     checklist: [
