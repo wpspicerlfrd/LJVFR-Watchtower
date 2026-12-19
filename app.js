@@ -1,9 +1,295 @@
 /**
- * LJVFR Watchtower — Root PWA Entry & Application Controller
+ * LJVFR Watchtower — Self-Contained Root PWA Controller
  */
 
-import { DEPARTMENT_CONFIG, QRH_CARDS } from './data/qrh-cards.js';
-import { normalizeCadPayload, matchCardFromCallType, parseCadFromUrl } from './js/cad-parser.js';
+const DEPARTMENT_CONFIG = {
+  appName: "LJVFR Watchtower",
+  name: "Lake Jericho Volunteer Fire Department",
+  shortName: "LJVFR",
+  station: "531 Lake Jericho Rd, Smithfield, KY",
+  apparatus: {
+    "6635": { label: "Engine 6635", role: "1st Due Pumper" },
+    "6688": { label: "Squad / Rescue 6688", role: "MVA / Rescue / Support" },
+    "6691": { label: "Engine / Utility 6691", role: "EMS / Manpower / Support" },
+    "6677": { label: "Brush 6677", role: "Wildland / Off-Road" },
+    "6622": { label: "Tanker 6622", role: "Rural Water Supply" }
+  }
+};
+
+const QRH_CARDS = [
+  {
+    id: "structure-fire",
+    code: "QRH-01",
+    title: "Structure Fire",
+    category: "Fire",
+    cadAliases: ["STRUCTURE FIRE", "RESIDENTIAL FIRE", "COMMERCIAL FIRE", "HOUSE FIRE", "BARN FIRE", "BUILDING FIRE", "WORKING FIRE", "CHIMNEY FIRE"],
+    firstDue: "6635",
+    specialConsiderations: {
+      unit: "6622",
+      defaultActive: true,
+      condition: "Auto-respond on all reported structure fires (non-hydranted rural water supply)."
+    },
+    additionalUnits: ["6691", "6677", "6688"],
+    decisionMatrix: [
+      { condition: "Working fire / heavy smoke or fire showing on arrival", action: "Strike 2nd Alarm / Tanker Task Force immediately; establish rural water shuttle & dump site." },
+      { condition: "Long rural driveway (>300 ft) or narrow bridge / weight limit", action: "Stage Tanker 6622 & incoming tankers at road; lay LDH supply line in with Engine 6635." },
+      { condition: "Life hazard / trapped occupants reported by Post 5", action: "Prioritize VES / primary search on 1st handline; assign dedicated RIT team." },
+      { condition: "Commercial, agricultural barn, or hazardous materials storage", action: "Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone." }
+    ],
+    checklist: [
+      { phase: "En Route", text: "Confirm hydrant vs. rural tanker shuttle plan based on address." },
+      { phase: "Size-Up", text: "Complete 360° walk-around; identify basement/walkout, construction type, and exposures." },
+      { phase: "Command", text: "Establish formal Incident Command, tactical channel, and Accountability." },
+      { phase: "Utilities", text: "Control electric meter/disconnect and exterior LP/natural gas tanks." },
+      { phase: "Safety", text: "Confirm water supply (>500 gpm sustained) before interior offensive push." }
+    ]
+  },
+  {
+    id: "motor-vehicle-accident",
+    code: "QRH-02",
+    title: "Motor Vehicle Accident",
+    category: "Rescue/EMS",
+    cadAliases: ["MOTOR VEHICLE ACCIDENT", "MVA", "MVC", "TRAFFIC ACCIDENT", "COLLISION", "VEHICLE ACCIDENT", "ROLLOVER", "PIN IN", "ENTRAPMENT"],
+    firstDue: "6688",
+    specialConsiderations: null,
+    additionalUnits: ["6635", "6691", "6677"],
+    decisionMatrix: [
+      { condition: "I-71 corridor or high-speed state highway (KY-53 / KY-153 / KY-146)", action: "Establish upstream blocking position with Engine 6635; deploy traffic cones & high-vis vests." },
+      { condition: "Confirmed entrapment / pin-in or heavy intrusion", action: "Deploy hydraulic cutters/spreaders from 6688; pull 1¾\" charged protection line." },
+      { condition: "Critical trauma / prolonged extrication (>15 min)", action: "Place Air Methods / StatFlight on standby early; pre-designate Landing Zone (LZ)." },
+      { condition: "Commercial semi-truck, tanker, or unknown cargo placard", action: "Approach uphill/upwind; check DOT ERG placard before closing within 300 ft." }
+    ],
+    checklist: [
+      { phase: "Traffic", text: "Position apparatus angled 30–45° upstream to shield work area." },
+      { phase: "Stabilize", text: "Chock wheels, deploy step-chocks/struts on rollovers, and disconnect 12V battery." },
+      { phase: "Hazard", text: "Check for fuel leaks, deployed/undeployed airbags, and EV/hybrid orange cables." },
+      { phase: "Patient", text: "Rapid trauma triage; coordinate c-spine/extrication pathway with EMS." },
+      { phase: "Hazmat", text: "Contain radiator/oil/fuel runoff from storm drains or waterways." }
+    ]
+  },
+  {
+    id: "medical-response",
+    code: "QRH-03",
+    title: "Medical Response",
+    category: "Rescue/EMS",
+    cadAliases: ["MEDICAL", "MEDICAL RESPONSE", "EMS", "CHEST PAIN", "CARDIAC ARREST", "BREATHING PROBLEM", "STROKE", "OVERDOSE", "FALL", "UNCONSCIOUS"],
+    firstDue: "6691",
+    specialConsiderations: null,
+    additionalUnits: ["6635", "6677"],
+    decisionMatrix: [
+      { condition: "Cardiac arrest / CPR in progress", action: "Deploy AED + high-performance pit-crew CPR immediately; assign airway & compressor roles." },
+      { condition: "Bariatric patient or difficult rural extraction (woods/ravine)", action: "Request Brush 6677 / UTV and additional manpower early for Stokes basket carryout." },
+      { condition: "Scene unsafe (violent party, overdose, domestic, or roadway)", action: "Stage clear until Oldham/Henry County Sheriff clears scene; maintain visual exit." },
+      { condition: "Extended transport unit ETA (>15 min) on critical patient", action: "Initiate ALS intercept / Air Medical standby if time-critical stroke/STEMI/trauma." }
+    ],
+    checklist: [
+      { phase: "BSI / Scene", text: "Don gloves/eye protection; verify scene safety and pet containment." },
+      { phase: "Primary", text: "Assess ABCs, mental status (AVPU), and obtain full baseline vital signs." },
+      { phase: "Gear", text: "Bring jump bag, O2, suction, and AED inside on initial entry." },
+      { phase: "Handoff", text: "Prepare concise MIST/SBAR report and assist EMS crew with stretcher load." }
+    ]
+  },
+  {
+    id: "vehicle-fire",
+    code: "QRH-04",
+    title: "Vehicle Fire",
+    category: "Fire",
+    cadAliases: ["VEHICLE FIRE", "CAR FIRE", "TRUCK FIRE", "SEMI FIRE", "TRACTOR FIRE", "RV FIRE"],
+    firstDue: "6635",
+    specialConsiderations: {
+      unit: "6622",
+      defaultActive: true,
+      condition: "Respond Tanker 6622 for sustained water supply on I-71 / rural roadways or commercial trucks."
+    },
+    additionalUnits: ["6691", "6677", "6688"],
+    decisionMatrix: [
+      { condition: "Electric Vehicle (EV) or Hybrid battery involvement", action: "Expect sustained thermal runaway (2,000+ gal water); cool battery pack from safe distance." },
+      { condition: "Semi-trailer, RV, or farm equipment fire", action: "Verify cargo manifest; protect exposures/woods; utilize Tanker 6622 nurse supply." },
+      { condition: "Vehicle parked near structure, barn, or dry brush", action: "Deploy 1st line between vehicle and exposure before attacking main vehicle body." }
+    ],
+    checklist: [
+      { phase: "Approach", text: "Approach uphill/upwind at 45° corner angle (avoid front/rear bumper struts)." },
+      { phase: "PPE", text: "Full structural turnout gear + SCBA required (toxic plastics/batteries)." },
+      { phase: "Attack", text: "Pull 1¾\" bumper/crosslay line; knock down exterior then pop hood/trunk." },
+      { phase: "Overhaul", text: "Use TIC to check battery tray, fuel tank, and nearby grass for extension." }
+    ]
+  },
+  {
+    id: "brush-fire",
+    code: "QRH-05",
+    title: "Brush Fire",
+    category: "Fire",
+    cadAliases: ["BRUSH FIRE", "GRASS FIRE", "WOODS FIRE", "FIELD FIRE", "WILDLAND", "MULCH FIRE"],
+    firstDue: "6677",
+    specialConsiderations: {
+      unit: "6622",
+      defaultActive: true,
+      condition: "Respond Tanker 6622 as mobile nurse refill point for Brush 6677."
+    },
+    additionalUnits: ["6635", "6691", "6688"],
+    decisionMatrix: [
+      { condition: "High wind (>15 mph) or Red Flag / dry fuel conditions", action: "Request mutual aid brush trucks & tankers immediately; establish structure protection." },
+      { condition: "Fire threatening homes, barns, or hay bales", action: "Assign Engine 6635 & Tanker 6622 to structure defense; anchor flanks with 6677." },
+      { condition: "Deep woods / steep terrain inaccessible to heavy apparatus", action: "Deploy UTV/hand crew with rakes, flappers, and forestry packs; call KY Division of Forestry." }
+    ],
+    checklist: [
+      { phase: "L-C-E-S", text: "Establish Lookouts, Communications, Escape Routes, and Safety Zones." },
+      { phase: "Anchor", text: "Anchor fire at black/roadway and work flanks toward the head." },
+      { phase: "Water", text: "Stage Tanker 6622 at nearest hard-surface access road for 6677 refills." },
+      { phase: "Mop-Up", text: "Cold-trail perimeter 10–20 ft inward; check stumps and fence posts." }
+    ]
+  },
+  {
+    id: "smoke-in-the-area",
+    code: "QRH-06",
+    title: "Smoke in the Area",
+    category: "Fire",
+    cadAliases: ["SMOKE IN THE AREA", "SMOKE INVESTIGATION", "ODOR OF SMOKE", "SMOKE REPORT"],
+    firstDue: "6635",
+    specialConsiderations: {
+      unit: "6677",
+      defaultActive: true,
+      condition: "Respond Brush 6677 for off-road/field reconnaissance when source is unconfirmed."
+    },
+    additionalUnits: ["6622", "6691"],
+    decisionMatrix: [
+      { condition: "Smoke traced to an active structure or barn", action: "Upgrade immediately to full Structure Fire response; initiate 360° size-up." },
+      { condition: "Smoke traced to woods/field off-road", action: "Deploy Brush 6677 to investigate; upgrade to Brush Fire if spreading." },
+      { condition: "Controlled agricultural burn with owner on scene", action: "Verify burn ban compliance, water source, and containment; log & clear." }
+    ],
+    checklist: [
+      { phase: "Recon", text: "Check wind direction and elevation vantage points to triangulate plume." },
+      { phase: "Check-In", text: "Contact Post 5 for any registered controlled burns in the grid." },
+      { phase: "Verify", text: "Do not clear until visual confirmation of source or full sector sweep." }
+    ]
+  },
+  {
+    id: "illegal-burn",
+    code: "QRH-07",
+    title: "Illegal Burn",
+    category: "Fire",
+    cadAliases: ["ILLEGAL BURN", "UNAUTHORIZED BURN", "TRASH FIRE", "BURN COMPLAINT", "OPEN BURN"],
+    firstDue: "6677",
+    specialConsiderations: {
+      unit: "6622",
+      defaultActive: true,
+      condition: "Respond Tanker 6622 if burn pile is large or lacks on-site water supply."
+    },
+    additionalUnits: ["6635", "6691"],
+    decisionMatrix: [
+      { condition: "Active Kentucky Burn Ban (Oct 1–Dec 15 / Feb 15–Apr 30 daytime) or county ban", action: "Extinguish fire completely; notify Law Enforcement / Forestry if hazardous materials burned." },
+      { condition: "Burning tires, plastics, shingles, or hazardous debris", action: "Use SCBA upwind; extinguish and notify KY Division for Air Quality / Sheriff." },
+      { condition: "Unattended fire spreading into grass or brush", action: "Upgrade to Brush Fire; contain perimeter before extinguishment." }
+    ],
+    checklist: [
+      { phase: "Safety", text: "Identify what is burning before approaching without SCBA." },
+      { phase: "Extinguish", text: "Soak pile thoroughly and break apart hot core with hand tools." },
+      { phase: "Document", text: "Record property owner info and fire status for Post 5 / incident report." }
+    ]
+  },
+  {
+    id: "fire-alarm",
+    code: "QRH-08",
+    title: "Fire Alarm",
+    category: "Alarms/Hazards",
+    cadAliases: ["FIRE ALARM", "COMMERCIAL ALARM", "RESIDENTIAL ALARM", "SMOKE DETECTOR", "ALARM SOUNDING"],
+    firstDue: "6635",
+    specialConsiderations: null,
+    additionalUnits: ["6622", "6691"],
+    decisionMatrix: [
+      { condition: "Smoke, heat, or waterflow alarm confirmed on arrival", action: "Upgrade to Structure Fire immediately; spot Engine 6635 for FDC/attack." },
+      { condition: "Keyholder en route vs. locked commercial/school building", action: "Perform full exterior 360° window/door check; check annunciator panel through glass." },
+      { condition: "Accidental activation (cooking, steam, dust) with no fire", action: "Verify clear with TIC; assist occupant with system silence/reset and clear." }
+    ],
+    checklist: [
+      { phase: "Panel", text: "Read fire alarm control panel (FACP) zone/device description before resetting." },
+      { phase: "Investigate", text: "Physically inspect the exact triggered zone with Thermal Imaging Camera (TIC)." },
+      { phase: "Knox Box", text: "Retrieve building keys if commercial/institutional facility is locked." }
+    ]
+  },
+  {
+    id: "gas-leak",
+    code: "QRH-09",
+    title: "Gas Leak",
+    category: "Alarms/Hazards",
+    cadAliases: ["GAS LEAK", "ODOR OF GAS", "NATURAL GAS", "PROPANE LEAK", "LP LEAK", "GAS LINE"],
+    firstDue: "6635",
+    specialConsiderations: null,
+    additionalUnits: ["6691"],
+    decisionMatrix: [
+      { condition: "Ruptured underground main or high-pressure transmission line", action: "Evacuate 330+ ft upwind; stage apparatus clear; notify LG&E / gas utility emergency." },
+      { condition: "Indoor gas odor / >10% LEL reading on 4-gas meter", action: "Evacuate occupants immediately; eliminate ignition sources (do NOT flip light switches)." },
+      { condition: "Exterior residential LP tank relief valve venting", action: "Do not extinguish if burning unless fuel can be shut off; cool tank from safe distance." }
+    ],
+    checklist: [
+      { phase: "Stage", text: "Park uphill/upwind; do not park over manholes or storm grates." },
+      { phase: "Monitor", text: "Zero 4-gas monitor in clean air before entering structure." },
+      { phase: "Control", text: "Shut off exterior gas meter/tank valve if safe and accessible." },
+      { phase: "Ventilate", text: "Use intrinsically safe ventilation only after source is isolated." }
+    ]
+  },
+  {
+    id: "unknown-fire",
+    code: "QRH-10",
+    title: "Unknown Fire",
+    category: "Fire",
+    cadAliases: ["UNKNOWN FIRE", "FIRE UNK", "OUTSIDE FIRE", "UNSPECIFIED FIRE", "INVESTIGATION FIRE"],
+    firstDue: "6635",
+    specialConsiderations: {
+      unit: "6622",
+      defaultActive: true,
+      condition: "Respond Tanker 6622 until fire type and water needs are confirmed."
+    },
+    additionalUnits: ["6691", "6677", "6688"],
+    decisionMatrix: [
+      { condition: "Caller reports glow/flames but cannot confirm structure vs. brush", action: "Treat as worst-case Structure/Brush until 1st arriving unit gives size-up." },
+      { condition: "Located along I-71 or rural creek bottom", action: "Split units to verify both roadway access and off-road access points." }
+    ],
+    checklist: [
+      { phase: "Dispatch", text: "Query Post 5 for caller callback details or cross-street landmarks." },
+      { phase: "Size-Up", text: "Transmit immediate on-scene report to downgrade or upgrade assignment." }
+    ]
+  },
+  {
+    id: "electrical-utility-hazard",
+    code: "QRH-11",
+    title: "Electrical / Utility Hazard",
+    category: "Alarms/Hazards",
+    cadAliases: ["ELECTRICAL", "UTILITY HAZARD", "POWER LINE", "WIRE DOWN", "WIRES DOWN", "TRANSFORMER", "POLE FIRE", "ARCING WIRES"],
+    firstDue: "6635",
+    specialConsiderations: null,
+    additionalUnits: ["6691", "6677"],
+    decisionMatrix: [
+      { condition: "Downed primary power line across roadway or vehicle", action: "Establish 50+ ft exclusion zone; treat all wires as energized; call LG&E / Shelby Energy." },
+      { condition: "Occupant trapped inside vehicle with energized wire on car", action: "Instruct occupant to STAY INSIDE unless vehicle is on fire (jump clear, shuffle feet)." },
+      { condition: "Transformer or pole fire igniting surrounding grass/brush", action: "Protect exposures from safe standoff distance; do NOT apply straight stream to energized gear." }
+    ],
+    checklist: [
+      { phase: "Perimeter", text: "Block roadway completely with apparatus and hazard tape at least one span away." },
+      { phase: "Ground", text: "Watch for ground gradient / arcing on wet asphalt or fences." },
+      { phase: "Utility", text: "Provide pole number and exact GPS/address to Post 5 for utility expedite." }
+    ]
+  },
+  {
+    id: "public-assist",
+    code: "QRH-12",
+    title: "Public Assist",
+    category: "Rescue/EMS",
+    cadAliases: ["PUBLIC ASSIST", "SERVICE CALL", "LIFT ASSIST", "LOCKOUT", "WATER PROBLEM", "TREE DOWN"],
+    firstDue: "6691",
+    specialConsiderations: null,
+    additionalUnits: [],
+    decisionMatrix: [
+      { condition: "Lift assist reveals underlying injury, fall, or medical complaint", action: "Upgrade to Medical Response; complete full assessment & refusal/transport workflow." },
+      { condition: "Tree blocking roadway with entangled power/comm lines", action: "Reclassify to Electrical/Utility Hazard; stage back and notify utility + road dept." }
+    ],
+    checklist: [
+      { phase: "Assess", text: "Confirm no hidden medical emergency or structural hazard on arrival." },
+      { phase: "Assist", text: "Use proper body mechanics and safe equipment for lift/service task." },
+      { phase: "Clear", text: "Document resolution with Post 5 and return in service." }
+    ]
+  }
+];
 
 const STORAGE_KEYS = {
   CHECKS: 'ljvfr_watchtower_checks_v1',
@@ -40,7 +326,62 @@ const els = {
   toast: document.getElementById('toast')
 };
 
+function normalizeCadPayload(raw = {}) {
+  const get = (...keys) => {
+    for (const k of keys) {
+      if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
+        return String(raw[k]).trim();
+      }
+    }
+    return '';
+  };
+
+  const address = get('address', 'addr', 'location', 'incident_location', 'street');
+  const city = get('city', 'town');
+  const crossStreet = get('cross_street', 'cross', 'xstreet', 'crossStreet');
+  const callType = get('type', 'call_type', 'title', 'incident_type', 'nature', 'description');
+  const notes = get('notes', 'details', 'narrative', 'cad_notes', 'comments', 'post5', 'msg', 'message');
+  const units = get('units', 'dispatched_units', 'assigned_units', 'apparatus');
+  const incidentId = get('id', 'incident_id', 'cad_id', 'run_number', 'alarm_id');
+  const timestamp = get('timestamp', 'time', 'received_at') || new Date().toISOString();
+
+  return {
+    incidentId,
+    callType,
+    address: [address, city].filter(Boolean).join(', ') || address,
+    crossStreet,
+    notes,
+    units,
+    timestamp,
+    raw
+  };
+}
+
+function matchCardFromCallType(callType = '') {
+  const normalized = callType.toUpperCase().trim();
+  if (!normalized) return null;
+
+  return (
+    QRH_CARDS.find(c => c.title.toUpperCase() === normalized) ||
+    QRH_CARDS.find(c => (c.cadAliases || []).some(a => a.toUpperCase() === normalized)) ||
+    QRH_CARDS.find(c => normalized.includes(c.title.toUpperCase()) || (c.cadAliases || []).some(a => normalized.includes(a.toUpperCase()))) ||
+    null
+  );
+}
+
+function parseCadFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const params = Object.fromEntries(url.searchParams.entries());
+    const cad = normalizeCadPayload(params);
+    return (cad.callType || cad.address || cad.notes) ? cad : null;
+  } catch {
+    return null;
+  }
+}
+
 function showToast(msg) {
+  if (!els.toast) return;
   els.toast.textContent = msg;
   els.toast.classList.remove('opacity-0', 'translate-y-2');
   els.toast.classList.add('opacity-100', 'translate-y-0');
@@ -112,16 +453,12 @@ function renderCadBanner() {
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-500/30 pb-2 mb-2.5">
         <div class="flex items-center gap-2">
           <span class="inline-flex h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">
-            LIVE CAD / POST 5 DISPATCH
-          </span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">LIVE CAD / POST 5 DISPATCH</span>
           ${cad.incidentId ? `<span class="text-xs font-mono bg-red-900/80 text-red-200 px-2 py-0.5 rounded">#${escapeHtml(cad.incidentId)}</span>` : ''}
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-mono text-slate-300">${formatTime(cad.timestamp)}</span>
-          <button id="dismissCadBtn" class="text-xs text-slate-300 hover:text-white bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">
-            Dismiss
-          </button>
+          <button id="dismissCadBtn" class="text-xs text-slate-300 hover:text-white bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">Dismiss</button>
         </div>
       </div>
 
@@ -201,9 +538,7 @@ function renderSelectorGrid() {
       >
         <div class="flex items-center justify-between gap-1 mb-1">
           <span class="text-[11px] font-mono font-bold ${active ? 'text-red-300' : 'text-slate-400'}">${card.code}</span>
-          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-            1st: ${card.firstDue}
-          </span>
+          <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">1st: ${card.firstDue}</span>
         </div>
         <div class="font-extrabold text-sm sm:text-base leading-snug ${active ? 'text-white' : 'text-slate-100'}">
           ${escapeHtml(card.title)}
@@ -274,9 +609,7 @@ function renderActiveCard() {
 
       <div class="p-4 sm:p-5 border-b border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">
-            1 // Apparatus Assignment
-          </h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">1 // Apparatus Assignment</h3>
           ${hasSpecial ? `
             <button
               id="toggleSpecialBtn"
@@ -293,11 +626,7 @@ function renderActiveCard() {
 
         <div class="flex flex-wrap gap-2.5">
           ${unitBadge(card.firstDue, '1st Due', 'red')}
-          ${hasSpecial ? unitBadge(
-            card.specialConsiderations.unit,
-            'Special Consid.',
-            state.specialActive ? 'amber' : 'muted'
-          ) : ''}
+          ${hasSpecial ? unitBadge(card.specialConsiderations.unit, 'Special Consid.', state.specialActive ? 'amber' : 'muted') : ''}
           ${(card.additionalUnits || []).map(u => unitBadge(u, 'Additional', 'sky')).join('')}
         </div>
 
@@ -310,9 +639,7 @@ function renderActiveCard() {
       </div>
 
       <div class="p-4 sm:p-5 border-b border-slate-800 space-y-3">
-        <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">
-          2 // Tactical Decision Matrix (IF → THEN)
-        </h3>
+        <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">2 // Tactical Decision Matrix (IF → THEN)</h3>
         <div class="space-y-2">
           ${card.decisionMatrix.map(row => `
             <div class="grid grid-cols-1 md:grid-cols-12 rounded-xl overflow-hidden border border-slate-800 bg-slate-950/60">
@@ -331,9 +658,7 @@ function renderActiveCard() {
 
       <div class="p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">
-            3 // Size-Up & Tactical Considerations
-          </h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">3 // Size-Up & Tactical Considerations</h3>
           <span class="text-xs text-slate-400">Tap item to check off</span>
         </div>
 
@@ -404,7 +729,7 @@ async function fetchGasLatest(baseUrl) {
     const res = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
     if (res.ok) return await res.json();
   } catch {
-    // Fallback to JSONP for Apps Script redirect environments
+    // JSONP fallback
   }
 
   return new Promise((resolve, reject) => {
@@ -492,12 +817,12 @@ function formatTime(iso) {
   }
 }
 
-els.searchInput.addEventListener('input', e => {
+els.searchInput?.addEventListener('input', e => {
   state.searchQuery = e.target.value;
   renderSelectorGrid();
 });
 
-els.categoryPills.querySelectorAll('button[data-cat]').forEach(btn => {
+els.categoryPills?.querySelectorAll('button[data-cat]').forEach(btn => {
   btn.addEventListener('click', () => {
     state.categoryFilter = btn.dataset.cat;
     els.categoryPills.querySelectorAll('button[data-cat]').forEach(b => {
@@ -510,23 +835,23 @@ els.categoryPills.querySelectorAll('button[data-cat]').forEach(btn => {
   });
 });
 
-els.resetChecksBtn.addEventListener('click', () => {
+els.resetChecksBtn?.addEventListener('click', () => {
   state.checkedItems = {};
   localStorage.removeItem(STORAGE_KEYS.CHECKS);
   renderActiveCard();
   showToast('All checklist items cleared');
 });
 
-els.cadSetupBtn.addEventListener('click', () => {
+els.cadSetupBtn?.addEventListener('click', () => {
   els.webhookUrlInput.value = state.gasUrl;
   els.cadModal.classList.remove('hidden');
 });
 
-els.closeCadModalBtn.addEventListener('click', () => {
+els.closeCadModalBtn?.addEventListener('click', () => {
   els.cadModal.classList.add('hidden');
 });
 
-els.saveWebhookBtn.addEventListener('click', () => {
+els.saveWebhookBtn?.addEventListener('click', () => {
   state.gasUrl = els.webhookUrlInput.value.trim();
   localStorage.setItem(STORAGE_KEYS.GAS_URL, state.gasUrl);
   startPolling();
@@ -534,7 +859,7 @@ els.saveWebhookBtn.addEventListener('click', () => {
   showToast(state.gasUrl ? 'Google Apps Script Feed Connected' : 'GAS URL cleared');
 });
 
-els.testCadBtn.addEventListener('click', () => {
+els.testCadBtn?.addEventListener('click', () => {
   applyIncomingCad({
     id: '26-0842',
     type: 'Structure Fire',
@@ -547,7 +872,7 @@ els.testCadBtn.addEventListener('click', () => {
   showToast('Loaded sample Post 5 dispatch');
 });
 
-els.clearCadBtn.addEventListener('click', () => {
+els.clearCadBtn?.addEventListener('click', () => {
   state.cadAlert = null;
   localStorage.removeItem(STORAGE_KEYS.LAST_CAD);
   renderCadBanner();
@@ -575,7 +900,7 @@ els.clearCadBtn.addEventListener('click', () => {
 
   startPolling();
 
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 })();
