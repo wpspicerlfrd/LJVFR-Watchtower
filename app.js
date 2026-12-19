@@ -44,7 +44,8 @@ const QRH_CARDS = [
       { phase: 'Size-Up', text: 'Complete 360° walk-around; identify basement/walkout, construction type, and exposures.' },
       { phase: 'Command', text: 'Establish formal Incident Command, tactical channel, and Accountability.' },
       { phase: 'Utilities', text: 'Control electric meter/disconnect and exterior LP/natural gas tanks.' },
-      { phase: 'Safety', text: 'Confirm water supply (>500 gpm sustained) before interior offensive push.' }
+      { phase: 'Safety', text: 'Confirm water supply (>500 gpm sustained) before interior offensive push.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any rescued or displaced occupants.' }
     ]
   },
   {
@@ -67,6 +68,7 @@ const QRH_CARDS = [
       { phase: 'Stabilize', text: 'Chock wheels, deploy step-chocks/struts on rollovers, and disconnect 12V battery.' },
       { phase: 'Hazard', text: 'Check for fuel leaks, deployed/undeployed airbags, and EV/hybrid orange cables.' },
       { phase: 'Patient', text: 'Rapid trauma triage; coordinate c-spine/extrication pathway with EMS.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout extrication, treatment, and transfer.' },
       { phase: 'Hazmat', text: 'Contain radiator/oil/fuel runoff from storm drains or waterways.' }
     ]
   },
@@ -89,6 +91,7 @@ const QRH_CARDS = [
       { phase: 'BSI / Scene', text: 'Don gloves/eye protection; verify scene safety and pet containment.' },
       { phase: 'Primary', text: 'Assess ABCs, mental status (AVPU), and obtain full baseline vital signs.' },
       { phase: 'Gear', text: 'Bring jump bag, O2, suction, and AED inside on initial entry.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout assessment, treatment, and transfer.' },
       { phase: 'Handoff', text: 'Prepare concise MIST/SBAR report and assist EMS crew with stretcher load.' }
     ]
   },
@@ -114,7 +117,8 @@ const QRH_CARDS = [
       { phase: 'Approach', text: 'Approach uphill/upwind at 45° corner angle (avoid front/rear bumper struts).' },
       { phase: 'PPE', text: 'Full structural turnout gear + SCBA required (toxic plastics/batteries).' },
       { phase: 'Attack', text: 'Pull 1¾" bumper/crosslay line; knock down exterior then pop hood/trunk.' },
-      { phase: 'Overhaul', text: 'Use TIC to check battery tray, fuel tank, and nearby grass for extension.' }
+      { phase: 'Overhaul', text: 'Use TIC to check battery tray, fuel tank, and nearby grass for extension.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any vehicle occupants require evaluation or care.' }
     ]
   },
   {
@@ -228,7 +232,8 @@ const QRH_CARDS = [
       { phase: 'Stage', text: 'Park uphill/upwind; do not park over manholes or storm grates.' },
       { phase: 'Monitor', text: 'Zero 4-gas monitor in clean air before entering structure.' },
       { phase: 'Control', text: 'Shut off exterior gas meter/tank valve if safe and accessible.' },
-      { phase: 'Ventilate', text: 'Use intrinsically safe ventilation only after source is isolated.' }
+      { phase: 'Ventilate', text: 'Use intrinsically safe ventilation only after source is isolated.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any exposed or symptomatic occupants.' }
     ]
   },
   {
@@ -270,7 +275,8 @@ const QRH_CARDS = [
     checklist: [
       { phase: 'Perimeter', text: 'Block roadway completely with apparatus and hazard tape at least one span away.' },
       { phase: 'Ground', text: 'Watch for ground gradient / arcing on wet asphalt or fences.' },
-      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' }
+      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any occupant or bystander is injured or shocked.' }
     ]
   },
   {
@@ -289,6 +295,7 @@ const QRH_CARDS = [
     checklist: [
       { phase: 'Assess', text: 'Confirm no hidden medical emergency or structural hazard on arrival.' },
       { phase: 'Assist', text: 'Use proper body mechanics and safe equipment for lift/service task.' },
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety during lift assists or resident interactions.' },
       { phase: 'Clear', text: 'Document resolution with Post 5 and return in service.' }
     ]
   }
