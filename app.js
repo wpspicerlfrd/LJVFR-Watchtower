@@ -19,8 +19,8 @@ const DEPARTMENT_CONFIG = {
   station: '531 Lake Jericho Rd, Smithfield, KY',
   apparatus: {
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
-    '6688': { label: 'Rescue 6688', role: 'MVA / Rescue / Support' },
-    '6691': { label: 'Utility 6691', role: 'EMS / Manpower / Support' },
+    '6688': { label: 'Rescue 6688', role: 'Rescue' },
+    '6691': { label: 'Utility 6691', role: 'Utility' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' }
   }
@@ -48,7 +48,7 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'Working fire / heavy smoke or fire showing on arrival', action: 'Strike 2nd Alarm / Tanker Task Force immediately; establish rural water shuttle & dump site.' },
       { condition: 'Long rural driveway (>300 ft) or narrow bridge / weight limit', action: 'Stage Tanker 6622 & incoming tankers at road; lay LDH supply line in with Engine 6635.' },
-      { condition: 'Life hazard / trapped occupants reported by Post 5', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
+      { condition: 'Life hazard / trapped occupants reported by Campbellsburg (Post 5)', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
       { condition: 'Commercial, agricultural barn, or hazardous materials storage', action: 'Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone.' }
     ],
     checklist: [
@@ -71,8 +71,8 @@ const QRH_CARDS = [
     additionalUnits: ['6635', '6691', '6677'],
     decisionMatrix: [
       { condition: 'I-71 corridor or high-speed state highway (KY-53 / KY-153 / KY-146)', action: 'Establish upstream blocking position with Engine 6635; deploy traffic cones & high-vis vests.' },
-      { condition: 'Confirmed entrapment / pin-in or heavy intrusion', action: 'Deploy hydraulic cutters/spreaders from 6688; pull 1¾" charged protection line.' },
-      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Methods / StatFlight on standby early; pre-designate Landing Zone (LZ).' },
+      { condition: 'Confirmed entrapment / pin-in or heavy intrusion', action: 'Deploy hydraulic cutters/spreaders from Rescue 6688; pull 1¾" charged protection line.' },
+      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Ambulance on standby early; pre-designate Landing Zone (LZ).' },
       { condition: 'Commercial semi-truck, tanker, or unknown cargo placard', action: 'Approach uphill/upwind; check DOT ERG placard before closing within 300 ft.' }
     ],
     checklist: [
@@ -97,8 +97,8 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'Cardiac arrest / CPR in progress', action: 'Deploy AED + high-performance pit-crew CPR immediately; assign airway & compressor roles.' },
       { condition: 'Bariatric patient or difficult rural extraction (woods/ravine)', action: 'Request Brush 6677 / UTV and additional manpower early for Stokes basket carryout.' },
-      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Oldham/Henry County Sheriff clears scene; maintain visual exit.' },
-      { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Medical standby if time-critical stroke/STEMI/trauma.' }
+      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Law Enforcement clears scene; maintain visual exit.' },
+      { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Ambulance standby if time-critical stroke/STEMI/trauma.' }
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout assessment, treatment, and transfer.' },
@@ -183,7 +183,7 @@ const QRH_CARDS = [
     checklist: [
       COMMAND_CHECKLIST_ITEM,
       { phase: 'Recon', text: 'Check wind direction and elevation vantage points to triangulate plume.' },
-      { phase: 'Check-In', text: 'Contact Post 5 for any registered controlled burns in the grid.' },
+      { phase: 'Check-In', text: 'Contact Campbellsburg (Post 5) for any registered controlled burns in the grid.' },
       { phase: 'Verify', text: 'Do not clear until visual confirmation of source or full sector sweep.' }
     ]
   },
@@ -202,14 +202,14 @@ const QRH_CARDS = [
     additionalUnits: ['6635', '6691'],
     decisionMatrix: [
       { condition: 'Active Kentucky Burn Ban (Oct 1–Dec 15 / Feb 15–Apr 30 daytime) or county ban', action: 'Extinguish fire completely; notify Law Enforcement / Forestry if hazardous materials burned.' },
-      { condition: 'Burning tires, plastics, shingles, or hazardous debris', action: 'Use SCBA upwind; extinguish and notify KY Division for Air Quality / Sheriff.' },
+      { condition: 'Burning tires, plastics, shingles, or hazardous debris', action: 'Use SCBA upwind; extinguish and notify KY Division for Air Quality / Law Enforcement.' },
       { condition: 'Unattended fire spreading into grass or brush', action: 'Upgrade to Brush Fire; contain perimeter before extinguishment.' }
     ],
     checklist: [
       COMMAND_CHECKLIST_ITEM,
       { phase: 'Safety', text: 'Identify what is burning before approaching without SCBA.' },
       { phase: 'Extinguish', text: 'Soak pile thoroughly and break apart hot core with hand tools.' },
-      { phase: 'Document', text: 'Record property owner info and fire status for Post 5 / incident report.' }
+      { phase: 'Document', text: 'Record property owner info and fire status for Campbellsburg (Post 5) / incident report.' }
     ]
   },
   {
@@ -275,7 +275,7 @@ const QRH_CARDS = [
     ],
     checklist: [
       COMMAND_CHECKLIST_ITEM,
-      { phase: 'Dispatch', text: 'Query Post 5 for caller callback details or cross-street landmarks.' },
+      { phase: 'Dispatch', text: 'Query Campbellsburg (Post 5) for caller callback details or cross-street landmarks.' },
       { phase: 'Size-Up', text: 'Transmit immediate on-scene report to downgrade or upgrade assignment.' }
     ]
   },
@@ -298,7 +298,7 @@ const QRH_CARDS = [
       COMMAND_CHECKLIST_ITEM,
       { phase: 'Perimeter', text: 'Block roadway completely with apparatus and hazard tape at least one span away.' },
       { phase: 'Ground', text: 'Watch for ground gradient / arcing on wet asphalt or fences.' },
-      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' }
+      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Campbellsburg (Post 5) for utility expedite.' }
     ]
   },
   {
@@ -319,7 +319,7 @@ const QRH_CARDS = [
       COMMAND_CHECKLIST_ITEM,
       { phase: 'Assess', text: 'Confirm no hidden medical emergency or structural hazard on arrival.' },
       { phase: 'Assist', text: 'Use proper body mechanics and safe equipment for lift/service task.' },
-      { phase: 'Clear', text: 'Document resolution with Post 5 and return in service.' }
+      { phase: 'Clear', text: 'Document resolution with Campbellsburg (Post 5) and return in service.' }
     ]
   }
 ];
@@ -477,7 +477,7 @@ function selectCard(cardId, preserveSpecialState = false) {
   renderActiveCard();
 }
 
-function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Post 5') {
+function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Campbellsburg (Post 5)') {
   const cad = normalizeCadPayload(rawPayload);
   if (!cad.callType && !cad.address && !cad.notes) return;
 
@@ -513,7 +513,7 @@ function renderCadBanner() {
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-500/30 pb-2 mb-2.5">
         <div class="flex items-center gap-2">
           <span class="inline-flex h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">LIVE CAD / POST 5 DISPATCH</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">LIVE CAD / CAMPBELLSBURG (POST 5) DISPATCH</span>
           ${cad.incidentId ? `<span class="text-xs font-mono bg-red-900/80 text-red-200 px-2 py-0.5 rounded">#${escapeHtml(cad.incidentId)}</span>` : ''}
         </div>
         <div class="flex items-center gap-2">
@@ -544,7 +544,7 @@ function renderCadBanner() {
 
       ${cad.notes ? `
         <div class="mt-2.5 pt-2.5 border-t border-red-500/30">
-          <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">Post 5 / CAD Narrative & Notes</div>
+          <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">Campbellsburg (Post 5) / CAD Narrative & Notes</div>
           <div class="text-sm font-mono text-slate-100 bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 whitespace-pre-wrap leading-relaxed">${escapeHtml(cad.notes)}</div>
         </div>
       ` : ''}
@@ -631,7 +631,7 @@ function buildNotorietyMessage() {
   const card = getSelectedCard();
   const cad = state.cadAlert;
   const parts = [
-    `LJVFR CALL OF NOTORIETY (Station 66)`,
+    'LJVFR CALL OF NOTORIETY (Station 66)',
     `Run: ${card.code} - ${card.title}`
   ];
   if (cad?.incidentId) parts.push(`CAD #${cad.incidentId}`);
@@ -899,8 +899,8 @@ async function pollGasEndpoint() {
       : '';
 
     if (incomingSig !== currentSig) {
-      applyIncomingCad(data, 'Active911 / GAS Feed');
-      showToast('New Post 5 / Active911 Dispatch Received');
+      applyIncomingCad(data, 'Active911 / Campbellsburg (Post 5)');
+      showToast('New Campbellsburg (Post 5) / Active911 Dispatch Received');
     }
   } catch {
     updateFeedIndicator(false);
@@ -1054,11 +1054,11 @@ els.testCadBtn?.addEventListener('click', () => {
     type: 'Structure Fire',
     address: '4210 Ballardsville Rd, Smithfield, KY',
     cross_street: 'Lake Jericho Rd / Hwy 53',
-    notes: 'POST 5: CALLER ADVISES SMOKE & FLAMES FROM BARN ROOF. NO HYDRANTS IN AREA. 2 HORSES REMOVED.',
+    notes: 'CAMPBELLSBURG (POST 5): CALLER ADVISES SMOKE & FLAMES FROM BARN ROOF. NO HYDRANTS IN AREA. 2 HORSES REMOVED.',
     units: '6635, 6622, 6691, 6677, 6688'
-  }, 'Simulated Post 5 Dispatch');
+  }, 'Simulated Campbellsburg (Post 5) Dispatch');
   els.cadModal.classList.add('hidden');
-  showToast('Loaded sample Post 5 dispatch');
+  showToast('Loaded sample Campbellsburg (Post 5) dispatch');
 });
 
 els.clearCadBtn?.addEventListener('click', () => {
