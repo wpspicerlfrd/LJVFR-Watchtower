@@ -5,6 +5,13 @@
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
 
+const COMMAND_STAFF = [
+  { name: 'Fire Chief Bryan Patterson', phone: '502-743-1137' },
+  { name: 'Deputy Chief Scott Vinup', phone: '502-615-3434' },
+  { name: 'Assistant Chief John Mason', phone: '502-558-3452' },
+  { name: 'Assistant Chief Bill Spicer', phone: '502-224-1865' }
+];
+
 const DEPARTMENT_CONFIG = {
   appName: 'LJVFR Watchtower',
   name: 'Lake Jericho Volunteer Fire Department',
@@ -12,11 +19,16 @@ const DEPARTMENT_CONFIG = {
   station: '531 Lake Jericho Rd, Smithfield, KY',
   apparatus: {
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
-    '6688': { label: 'Rescue 6688', role: 'MVA / Rescue / Support' },
-    '6691': { label: 'Utility 6691', role: 'EMS / Manpower / Support' },
+    '6688': { label: 'Squad / Rescue 6688', role: 'MVA / Rescue / Support' },
+    '6691': { label: 'Engine / Utility 6691', role: 'EMS / Manpower / Support' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' }
   }
+};
+
+const COMMAND_CHECKLIST_ITEM = {
+  phase: 'Command',
+  text: 'IC: Issue Call of Notority to notify Command Staff (Chief Patterson, DC Vinup, AC Mason, AC Spicer).'
 };
 
 const QRH_CARDS = [
@@ -30,20 +42,20 @@ const QRH_CARDS = [
     specialConsiderations: {
       unit: '6622',
       defaultActive: true,
-      condition: 'Auto-respond on all reported structure fires (rural water supply).'
+      condition: 'Auto-respond on all reported structure fires (non-hydranted rural water supply).'
     },
     additionalUnits: ['6691', '6677', '6688'],
     decisionMatrix: [
       { condition: 'Working fire / heavy smoke or fire showing on arrival', action: 'Strike 2nd Alarm / Tanker Task Force immediately; establish rural water shuttle & dump site.' },
       { condition: 'Long rural driveway (>300 ft) or narrow bridge / weight limit', action: 'Stage Tanker 6622 & incoming tankers at road; lay LDH supply line in with Engine 6635.' },
-      { condition: 'Life hazard / trapped occupants reported by Campbellsburg', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
+      { condition: 'Life hazard / trapped occupants reported by Post 5', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
       { condition: 'Commercial, agricultural barn, or hazardous materials storage', action: 'Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone.' }
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any rescued or displaced occupants.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'En Route', text: 'Confirm hydrant vs. rural tanker shuttle plan based on address.' },
       { phase: 'Size-Up', text: 'Complete 360° walk-around; identify basement/walkout, construction type, and exposures.' },
-      { phase: 'Command', text: 'Establish formal Incident Command, tactical channel, and Accountability.' },
       { phase: 'Utilities', text: 'Control electric meter/disconnect and exterior LP/natural gas tanks.' },
       { phase: 'Safety', text: 'Confirm water supply (>500 gpm sustained) before interior offensive push.' }
     ]
@@ -60,11 +72,12 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'I-71 corridor or high-speed state highway (KY-53 / KY-153 / KY-146)', action: 'Establish upstream blocking position with Engine 6635; deploy traffic cones & high-vis vests.' },
       { condition: 'Confirmed entrapment / pin-in or heavy intrusion', action: 'Deploy hydraulic cutters/spreaders from 6688; pull 1¾" charged protection line.' },
-      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Ambulance on standby early; pre-designate Landing Zone (LZ).' },
+      { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Methods / StatFlight on standby early; pre-designate Landing Zone (LZ).' },
       { condition: 'Commercial semi-truck, tanker, or unknown cargo placard', action: 'Approach uphill/upwind; check DOT ERG placard before closing within 300 ft.' }
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout extrication, treatment, and transfer.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Traffic', text: 'Position apparatus angled 30–45° upstream to shield work area.' },
       { phase: 'Stabilize', text: 'Chock wheels, deploy step-chocks/struts on rollovers, and disconnect 12V battery.' },
       { phase: 'Hazard', text: 'Check for fuel leaks, deployed/undeployed airbags, and EV/hybrid orange cables.' },
@@ -84,11 +97,12 @@ const QRH_CARDS = [
     decisionMatrix: [
       { condition: 'Cardiac arrest / CPR in progress', action: 'Deploy AED + high-performance pit-crew CPR immediately; assign airway & compressor roles.' },
       { condition: 'Bariatric patient or difficult rural extraction (woods/ravine)', action: 'Request Brush 6677 / UTV and additional manpower early for Stokes basket carryout.' },
-      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Law Enforcement clears scene; maintain visual exit.' },
+      { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Oldham/Henry County Sheriff clears scene; maintain visual exit.' },
       { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Medical standby if time-critical stroke/STEMI/trauma.' }
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout assessment, treatment, and transfer.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'BSI / Scene', text: 'Don gloves/eye protection; verify scene safety and pet containment.' },
       { phase: 'Primary', text: 'Assess ABCs, mental status (AVPU), and obtain full baseline vital signs.' },
       { phase: 'Gear', text: 'Bring jump bag, O2, suction, and AED inside on initial entry.' },
@@ -115,6 +129,7 @@ const QRH_CARDS = [
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any vehicle occupants require evaluation or care.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Approach', text: 'Approach uphill/upwind at 45° corner angle (avoid front/rear bumper struts).' },
       { phase: 'PPE', text: 'Full structural turnout gear + SCBA required (toxic plastics/batteries).' },
       { phase: 'Attack', text: 'Pull 1¾" bumper/crosslay line; knock down exterior then pop hood/trunk.' },
@@ -140,6 +155,7 @@ const QRH_CARDS = [
       { condition: 'Deep woods / steep terrain inaccessible to heavy apparatus', action: 'Deploy UTV/hand crew with rakes, flappers, and forestry packs; call KY Division of Forestry.' }
     ],
     checklist: [
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'L-C-E-S', text: 'Establish Lookouts, Communications, Escape Routes, and Safety Zones.' },
       { phase: 'Anchor', text: 'Anchor fire at black/roadway and work flanks toward the head.' },
       { phase: 'Water', text: 'Stage Tanker 6622 at nearest hard-surface access road for 6677 refills.' },
@@ -165,6 +181,7 @@ const QRH_CARDS = [
       { condition: 'Controlled agricultural burn with owner on scene', action: 'Verify burn ban compliance, water source, and containment; log & clear.' }
     ],
     checklist: [
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Recon', text: 'Check wind direction and elevation vantage points to triangulate plume.' },
       { phase: 'Check-In', text: 'Contact Post 5 for any registered controlled burns in the grid.' },
       { phase: 'Verify', text: 'Do not clear until visual confirmation of source or full sector sweep.' }
@@ -189,6 +206,7 @@ const QRH_CARDS = [
       { condition: 'Unattended fire spreading into grass or brush', action: 'Upgrade to Brush Fire; contain perimeter before extinguishment.' }
     ],
     checklist: [
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Safety', text: 'Identify what is burning before approaching without SCBA.' },
       { phase: 'Extinguish', text: 'Soak pile thoroughly and break apart hot core with hand tools.' },
       { phase: 'Document', text: 'Record property owner info and fire status for Post 5 / incident report.' }
@@ -209,6 +227,7 @@ const QRH_CARDS = [
       { condition: 'Accidental activation (cooking, steam, dust) with no fire', action: 'Verify clear with TIC; assist occupant with system silence/reset and clear.' }
     ],
     checklist: [
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Panel', text: 'Read fire alarm control panel (FACP) zone/device description before resetting.' },
       { phase: 'Investigate', text: 'Physically inspect the exact triggered zone with Thermal Imaging Camera (TIC).' },
       { phase: 'Knox Box', text: 'Retrieve building keys if commercial/institutional facility is locked.' }
@@ -230,6 +249,7 @@ const QRH_CARDS = [
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any exposed or symptomatic occupants.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Stage', text: 'Park uphill/upwind; do not park over manholes or storm grates.' },
       { phase: 'Monitor', text: 'Zero 4-gas monitor in clean air before entering structure.' },
       { phase: 'Control', text: 'Shut off exterior gas meter/tank valve if safe and accessible.' },
@@ -254,6 +274,7 @@ const QRH_CARDS = [
       { condition: 'Located along I-71 or rural creek bottom', action: 'Split units to verify both roadway access and off-road access points.' }
     ],
     checklist: [
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Dispatch', text: 'Query Post 5 for caller callback details or cross-street landmarks.' },
       { phase: 'Size-Up', text: 'Transmit immediate on-scene report to downgrade or upgrade assignment.' }
     ]
@@ -274,6 +295,7 @@ const QRH_CARDS = [
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any occupant or bystander is injured or shocked.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Perimeter', text: 'Block roadway completely with apparatus and hazard tape at least one span away.' },
       { phase: 'Ground', text: 'Watch for ground gradient / arcing on wet asphalt or fences.' },
       { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' }
@@ -294,6 +316,7 @@ const QRH_CARDS = [
     ],
     checklist: [
       { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety during lift assists or resident interactions.' },
+      COMMAND_CHECKLIST_ITEM,
       { phase: 'Assess', text: 'Confirm no hidden medical emergency or structural hazard on arrival.' },
       { phase: 'Assist', text: 'Use proper body mechanics and safe equipment for lift/service task.' },
       { phase: 'Clear', text: 'Document resolution with Post 5 and return in service.' }
@@ -346,6 +369,12 @@ const els = {
   saveWebhookBtn: document.getElementById('saveWebhookBtn'),
   testCadBtn: document.getElementById('testCadBtn'),
   clearCadBtn: document.getElementById('clearCadBtn'),
+  notorietyBtn: document.getElementById('notorietyBtn'),
+  notorietyModal: document.getElementById('notorietyModal'),
+  closeNotorietyModalBtn: document.getElementById('closeNotorietyModalBtn'),
+  notorietyMessageInput: document.getElementById('notorietyMessageInput'),
+  notorietySmsLink: document.getElementById('notorietySmsLink'),
+  copyNotorietyBtn: document.getElementById('copyNotorietyBtn'),
   shareAppBtn: document.getElementById('shareAppBtn'),
   shareModal: document.getElementById('shareModal'),
   closeShareModalBtn: document.getElementById('closeShareModalBtn'),
@@ -598,6 +627,28 @@ function buildRunOrderString(card) {
   return parts.join(' | ');
 }
 
+function buildNotorietyMessage() {
+  const card = getSelectedCard();
+  const cad = state.cadAlert;
+  const parts = [
+    `LJVFR CALL OF NOTORIETY (Station 66)`,
+    `Run: ${card.code} - ${card.title}`
+  ];
+  if (cad?.incidentId) parts.push(`CAD #${cad.incidentId}`);
+  if (cad?.address) parts.push(`Loc: ${cad.address}`);
+  if (cad?.units) parts.push(`Units: ${cad.units}`);
+  return parts.join(' | ');
+}
+
+function buildGroupSmsHref(phones, message) {
+  const digits = phones.map(p => p.replace(/[^+\d]/g, ''));
+  const encoded = encodeURIComponent(message);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  return isIOS
+    ? `sms:${digits.join(',')}&body=${encoded}`
+    : `sms:${digits.join(',')}?body=${encoded}`;
+}
+
 function renderActiveCard() {
   const card = getSelectedCard();
   const hasSpecial = Boolean(card.specialConsiderations);
@@ -701,9 +752,12 @@ function renderActiveCard() {
             const key = `${card.id}_${idx}`;
             const checked = Boolean(state.checkedItems[key]);
             const isPatientPriority = item.phase === 'Patient Care';
+            const isCommandNotify = item.phase === 'Command';
             const badgeClass = isPatientPriority
               ? 'bg-rose-950/90 text-rose-300 border border-rose-500/50'
-              : 'bg-slate-800 text-cyan-300';
+              : isCommandNotify
+                ? 'bg-amber-950/90 text-amber-300 border border-amber-500/50'
+                : 'bg-slate-800 text-cyan-300';
             return `
               <button
                 type="button"
@@ -879,6 +933,37 @@ function formatTime(iso) {
     return '';
   }
 }
+
+function syncNotorietyModal() {
+  const msg = buildNotorietyMessage();
+  els.notorietyMessageInput.value = msg;
+  els.notorietySmsLink.href = buildGroupSmsHref(COMMAND_STAFF.map(c => c.phone), msg);
+}
+
+els.notorietyBtn?.addEventListener('click', () => {
+  syncNotorietyModal();
+  els.notorietyModal?.classList.remove('hidden');
+});
+
+els.closeNotorietyModalBtn?.addEventListener('click', () => {
+  els.notorietyModal?.classList.add('hidden');
+});
+
+els.notorietyMessageInput?.addEventListener('input', () => {
+  const msg = els.notorietyMessageInput.value.trim() || buildNotorietyMessage();
+  els.notorietySmsLink.href = buildGroupSmsHref(COMMAND_STAFF.map(c => c.phone), msg);
+});
+
+els.copyNotorietyBtn?.addEventListener('click', async () => {
+  const numbers = COMMAND_STAFF.map(c => `${c.name}: ${c.phone}`).join('\n');
+  const payload = `${els.notorietyMessageInput.value.trim()}\n\n${numbers}`;
+  try {
+    await navigator.clipboard.writeText(payload);
+    showToast('Command staff numbers & message copied');
+  } catch {
+    showToast('Copy failed — select text manually');
+  }
+});
 
 els.searchInput?.addEventListener('input', e => {
   state.searchQuery = e.target.value;
