@@ -44,6 +44,13 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <button
+          id="notorietyBtn"
+          type="button"
+          class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg border border-rose-500/60 transition"
+        >
+          Call of Notority
+        </button>
+        <button
           id="shareAppBtn"
           type="button"
           class="bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700 transition"
@@ -96,6 +103,52 @@
 
     <section id="qrhDetailContainer"></section>
   </main>
+
+  <!-- Call of Notority Modal -->
+  <div id="notorietyModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="notorietyModalTitle">
+    <div class="bg-slate-900 border border-rose-500/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-rose-400">Command Notification</span>
+          <h2 id="notorietyModalTitle" class="text-base font-black text-white">Call of Notority</h2>
+        </div>
+        <button id="closeNotorietyModalBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">✕</button>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+        <div class="flex justify-between text-slate-200"><span class="font-semibold">Chief Bryan Patterson</span><span class="font-mono text-cyan-300">502-743-1137</span></div>
+        <div class="flex justify-between text-slate-200"><span class="font-semibold">Deputy Chief Scott Vinup</span><span class="font-mono text-cyan-300">502-615-3434</span></div>
+        <div class="flex justify-between text-slate-200"><span class="font-semibold">Asst. Chief John Mason</span><span class="font-mono text-cyan-300">502-558-3452</span></div>
+        <div class="flex justify-between text-slate-200"><span class="font-semibold">Asst. Chief Bill Spicer</span><span class="font-mono text-cyan-300">502-224-1865</span></div>
+      </div>
+
+      <div>
+        <label for="notorietyMessageInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Command Text Preview</label>
+        <textarea
+          id="notorietyMessageInput"
+          rows="4"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-rose-500 focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <a
+          id="notorietySmsLink"
+          href="#"
+          class="text-center bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold py-2.5 rounded-xl transition"
+        >
+          Send Group SMS
+        </a>
+        <button
+          id="copyNotorietyBtn"
+          type="button"
+          class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl border border-slate-700 transition"
+        >
+          Copy Message & #s
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Share App Modal -->
   <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
