@@ -2,44 +2,66 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#020617" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LJVFR Watchtower — Tactical QRH & Dispatch Matrix</title>
+  <meta name="description" content="Lake Jericho Volunteer Fire Department tactical QRH and live CAD dispatch matrix." />
+  <title>LJVFR Watchtower — Station 66 QRH</title>
+
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./styles.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-red-600 selection:text-white">
-
-  <header class="wt-header sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <img src="./icon.png" alt="LJVFR Watchtower icon" class="wt-brand-icon w-9 h-9 rounded-xl object-cover border border-red-500/50 shadow" />
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="./icon.png" alt="LJVFR" class="w-10 h-10 rounded-xl border border-slate-700 object-cover bg-slate-900" />
         <div>
-          <h1 class="text-sm sm:text-base font-black tracking-tight text-white leading-none">
-            LJVFR WATCHTOWER
-          </h1>
-          <p class="text-[11px] font-mono text-slate-400 mt-0.5">
-            LAKE JERICHO VOLUNTEER FIRE DEPT // TACTICAL QRH
-          </p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">LJVFR Watchtower</h1>
+            <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-red-600/20 text-red-300 border border-red-500/40">
+              Station 66
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Lake Jericho VFD • Tactical QRH & Dispatch Matrix</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="shareAppBtn"
+          type="button"
+          class="bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700 transition"
+        >
+          Share
+        </button>
         <button
           id="cadSetupBtn"
-          class="text-xs font-bold bg-sky-950/80 hover:bg-sky-900 text-sky-300 border border-sky-700/70 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5"
+          type="button"
+          class="bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-2 transition"
         >
           <span id="feedStatusDot" class="inline-block w-2 h-2 rounded-full bg-slate-500"></span>
           <span>Active911 / GAS</span>
         </button>
         <button
           id="resetChecksBtn"
-          class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 px-2.5 py-1.5 rounded-lg transition"
+          type="button"
+          class="bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700 transition"
         >
           Reset Checks
         </button>
@@ -47,70 +69,116 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-3.5 py-4 space-y-4 pb-24">
-    <section id="cadBanner" class="hidden"></section>
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <section id="cadBanner" class="hidden" aria-live="polite"></section>
 
-    <section class="space-y-2.5">
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Filter run type or CAD keyword (e.g. Structure, MVA, Pin-In, Brush)..."
-          class="flex-1 bg-slate-900 border border-slate-800 focus:border-red-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500"
-        />
-        <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <button data-cat="ALL" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white">All (12)</button>
-          <button data-cat="Fire" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Fire</button>
-          <button data-cat="Rescue/EMS" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Rescue/EMS</button>
-          <button data-cat="Alarms/Hazards" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Alarms/Hazards</button>
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1">
+          <label for="searchInput" class="sr-only">Search QRH cards</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search QRH-01..12, call type, MVA, brush, gas leak, wire down..."
+            class="w-full bg-slate-950 border border-slate-800 focus:border-red-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500"
+          />
+        </div>
+        <div id="categoryPills" class="flex flex-wrap items-center gap-1.5">
+          <button data-cat="ALL" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-red-600 text-white">All</button>
+          <button data-cat="Fire" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Fire</button>
+          <button data-cat="Rescue/EMS" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Rescue/EMS</button>
+          <button data-cat="Alarms/Hazards" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Alarms/Hazards</button>
         </div>
       </div>
 
-      <div id="runSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      <div id="runSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
     </section>
 
     <section id="qrhDetailContainer"></section>
   </main>
 
-  <div id="cadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-black text-white">Active911 / Google Apps Script Feed</h3>
-        <button id="closeCadModalBtn" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+  <!-- Share App Modal -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 id="shareModalTitle" class="text-base font-black text-white">Share LJVFR Watchtower</h2>
+        <button id="closeShareModalBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">✕</button>
       </div>
 
-      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-          <div class="font-bold text-emerald-400 uppercase tracking-wider">Option A: Google Apps Script Web App URL (Live Push)</div>
-          <p>Deploy <code class="text-slate-200">google-apps-script/Code.gs</code> as a Web App (<span class="text-slate-200">Execute as: Me</span>, <span class="text-slate-200">Access: Anyone</span>). Set Active911's webhook POST to <code class="text-slate-200">/exec</code> and paste the same URL below:</p>
-          <input
-            id="webhookUrlInput"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white"
-          />
-        </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Scan the QR code or text the GitHub Pages link to crew phones and apparatus tablets.
+      </p>
 
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-          <div class="font-bold text-sky-400 uppercase tracking-wider">Option B: Direct URL Query Launch</div>
-          <p>Launch directly from Active911 custom alert links or your dispatcher:</p>
-          <code class="block bg-slate-900 text-emerald-300 p-2 rounded font-mono text-[11px] break-all select-all">
-            https://<your-org>.github.io/ljvfr-watchtower/?type={title}&address={address}&notes={details}
-          </code>
-        </div>
+      <div id="shareQrBox" class="bg-white p-3 rounded-xl flex items-center justify-center min-h-[204px]"></div>
+
+      <div>
+        <label for="shareUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">App URL</label>
+        <input
+          id="shareUrlInput"
+          type="text"
+          readonly
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-cyan-300"
+        />
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-        <div class="flex gap-2">
-          <button id="testCadBtn" class="text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg">
-            Test Sample Dispatch
-          </button>
-          <button id="clearCadBtn" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg">
-            Clear Banner
-          </button>
-        </div>
-        <button id="saveWebhookBtn" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg">
-          Save GAS URL
+      <div class="grid grid-cols-2 gap-2">
+        <a
+          id="smsShareLink"
+          href="#"
+          class="text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl transition"
+        >
+          Text Link (SMS)
+        </a>
+        <button
+          id="copyShareUrlBtn"
+          type="button"
+          class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl border border-slate-700 transition"
+        >
+          Copy URL
+        </button>
+      </div>
+
+      <button
+        id="nativeShareBtn"
+        type="button"
+        class="hidden w-full bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2.5 rounded-xl transition"
+      >
+        More Share Options…
+      </button>
+    </div>
+  </div>
+
+  <!-- CAD / GAS Override Modal -->
+  <div id="cadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cadModalTitle">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 id="cadModalTitle" class="text-base font-black text-white">Active911 / GAS Feed</h2>
+        <button id="closeCadModalBtn" type="button" class="text-slate-400 hover:text-white text-lg leading-none">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Devices default to the built-in Station 66 endpoint. Paste an override <code class="text-cyan-300">/exec</code> URL only if testing a separate deployment.
+      </p>
+
+      <div>
+        <label for="webhookUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Apps Script Web App URL</label>
+        <input
+          id="webhookUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="saveWebhookBtn" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl transition">
+          Save Feed
+        </button>
+        <button id="testCadBtn" type="button" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2.5 px-3.5 rounded-xl transition">
+          Simulate Dispatch
+        </button>
+        <button id="clearCadBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 px-3.5 rounded-xl border border-slate-700 transition">
+          Clear Banner
         </button>
       </div>
     </div>
@@ -118,9 +186,11 @@
 
   <div
     id="toast"
-    class="wt-toast fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 translate-y-2 pointer-events-none"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-700 shadow-2xl opacity-0 translate-y-2 transition-all duration-200"
   ></div>
 
-  <script type="module" src="./app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
