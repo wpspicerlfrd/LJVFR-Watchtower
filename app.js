@@ -327,7 +327,8 @@ const QRH_CARDS = [
 const STORAGE_KEYS = {
   CHECKS: 'ljvfr_watchtower_checks_v1',
   GAS_URL: 'ljvfr_watchtower_gas_url_v1',
-  LAST_CAD: 'ljvfr_watchtower_last_cad_v1'
+  LAST_CAD: 'ljvfr_watchtower_last_cad_v1',
+  DISMISSED_CAD: 'ljvfr_watchtower_dismissed_cad_v1'
 };
 
 const SHARE_APP_URL = (() => {
@@ -350,6 +351,7 @@ const state = {
   specialActive: true,
   checkedItems: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHECKS) || '{}'),
   cadAlert: null,
+  dismissedCadSig: localStorage.getItem(STORAGE_KEYS.DISMISSED_CAD) || '',
   gasUrl: savedOverrideUrl || DEFAULT_GAS_URL,
   pollTimer: null
 };
@@ -417,6 +419,19 @@ function normalizeCadPayload(raw = {}) {
   };
 }
 
+function getCadSignature(raw = {}) {
+  if (!raw) return '';
+  const cad = raw.address !== undefined && raw.callType !== undefined && raw.timestamp !== undefined
+    ? raw
+    : normalizeCadPayload(raw);
+  return JSON.stringify([
+    cad.incidentId || '',
+    cad.timestamp || '',
+    cad.address || '',
+    cad.callType || ''
+  ]);
+}
+
 function matchCardFromCallType(callType = '') {
   const normalized = callType.toUpperCase().trim();
   if (!normalized) return null;
@@ -477,11 +492,17 @@ function selectCard(cardId, preserveSpecialState = false) {
   renderActiveCard();
 }
 
-function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Campbellsburg (Post 5)') {
+function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Campbellsburg (Post 5)', options = {}) {
   const cad = normalizeCadPayload(rawPayload);
   if (!cad.callType && !cad.address && !cad.notes) return;
 
-  state.cadAlert = { ...cad, sourceLabel };
+  const isSimulated = Boolean(options.isSimulated);
+  state.cadAlert = { ...cad, sourceLabel, isSimulated };
+
+  if (!isSimulated) {
+    state.dismissedCadSig = '';
+    localStorage.removeItem(STORAGE_KEYS.DISMISSED_CAD);
+  }
   localStorage.setItem(STORAGE_KEYS.LAST_CAD, JSON.stringify(state.cadAlert));
 
   const matched = matchCardFromCallType(cad.callType);
@@ -506,14 +527,17 @@ function renderCadBanner() {
   const mapsUrl = cad.address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cad.address)}`
     : '';
+  const headerBadge = cad.isSimulated
+    ? 'SIMULATED CAD / CAMPBELLSBURG (POST 5) TEST'
+    : 'LIVE CAD / CAMPBELLSBURG (POST 5) DISPATCH';
 
   els.cadBanner.classList.remove('hidden');
   els.cadBanner.innerHTML = `
     <div class="wt-cad-alert bg-red-950/80 border-2 border-red-500 rounded-xl p-3.5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-500/30 pb-2 mb-2.5">
         <div class="flex items-center gap-2">
-          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">LIVE CAD / CAMPBELLSBURG (POST 5) DISPATCH</span>
+          <span class="inline-flex h-2.5 w-2.5 rounded-full ${cad.isSimulated ? 'bg-amber-400' : 'bg-red-500 animate-ping'}"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-red-300">${headerBadge}</span>
           ${cad.incidentId ? `<span class="text-xs font-mono bg-red-900/80 text-red-200 px-2 py-0.5 rounded">#${escapeHtml(cad.incidentId)}</span>` : ''}
         </div>
         <div class="flex items-center gap-2">
@@ -559,6 +583,11 @@ function renderCadBanner() {
   `;
 
   document.getElementById('dismissCadBtn')?.addEventListener('click', () => {
+    const sig = getCadSignature(state.cadAlert);
+    if (sig && !state.cadAlert?.isSimulated) {
+      state.dismissedCadSig = sig;
+      localStorage.setItem(STORAGE_KEYS.DISMISSED_CAD, sig);
+    }
     state.cadAlert = null;
     localStorage.removeItem(STORAGE_KEYS.LAST_CAD);
     renderCadBanner();
@@ -892,12 +921,12 @@ async function pollGasEndpoint() {
     const data = await fetchGasLatest(state.gasUrl);
     updateFeedIndicator(true);
     if (!data || (!data.callType && !data.address && !data.type && !data.notes)) return;
+    if (state.cadAlert?.isSimulated) return;
 
-    const incomingSig = JSON.stringify([data.incidentId || data.id, data.timestamp, data.address, data.callType || data.type]);
-    const currentSig = state.cadAlert
-      ? JSON.stringify([state.cadAlert.incidentId, state.cadAlert.timestamp, state.cadAlert.address, state.cadAlert.callType])
-      : '';
+    const incomingSig = getCadSignature(data);
+    if (incomingSig && incomingSig === state.dismissedCadSig) return;
 
+    const currentSig = getCadSignature(state.cadAlert);
     if (incomingSig !== currentSig) {
       applyIncomingCad(data, 'Active911 / Campbellsburg (Post 5)');
       showToast('New Campbellsburg (Post 5) / Active911 Dispatch Received');
@@ -1056,12 +1085,17 @@ els.testCadBtn?.addEventListener('click', () => {
     cross_street: 'Lake Jericho Rd / Hwy 53',
     notes: 'CAMPBELLSBURG (POST 5): CALLER ADVISES SMOKE & FLAMES FROM BARN ROOF. NO HYDRANTS IN AREA. 2 HORSES REMOVED.',
     units: '6635, 6622, 6691, 6677, 6688'
-  }, 'Simulated Campbellsburg (Post 5) Dispatch');
+  }, 'Simulated Campbellsburg (Post 5) Dispatch', { isSimulated: true });
   els.cadModal.classList.add('hidden');
   showToast('Loaded sample Campbellsburg (Post 5) dispatch');
 });
 
 els.clearCadBtn?.addEventListener('click', () => {
+  const sig = getCadSignature(state.cadAlert);
+  if (sig && !state.cadAlert?.isSimulated) {
+    state.dismissedCadSig = sig;
+    localStorage.setItem(STORAGE_KEYS.DISMISSED_CAD, sig);
+  }
   state.cadAlert = null;
   localStorage.removeItem(STORAGE_KEYS.LAST_CAD);
   renderCadBanner();
