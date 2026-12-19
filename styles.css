@@ -1,0 +1,63 @@
+/* LJVFR Watchtower — Mobile-First Tactical QRH Styles */
+
+:root {
+  --wt-bg: #020617;
+  --wt-surface: #0f172a;
+  --wt-border: #1e293b;
+  --wt-accent: #dc2626;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: var(--wt-bg);
+  color: #f1f5f9;
+  overscroll-behavior-y: contain;
+}
+
+.wt-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.wt-brand-icon {
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.wt-run-tile,
+.wt-unit-badge,
+.wt-check-item {
+  touch-action: manipulation;
+}
+
+.wt-cad-alert {
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25), 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.wt-toast {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media print {
+  header,
+  #cadModal,
+  #toast,
+  #copyRunOrderBtn,
+  #toggleSpecialBtn,
+  #searchInput,
+  #categoryPills,
+  #runSelectorGrid {
+    display: none !important;
+  }
+
+  body,
+  main,
+  #qrhDetailContainer > div {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}
