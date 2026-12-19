@@ -40,12 +40,12 @@ const QRH_CARDS = [
       { condition: 'Commercial, agricultural barn, or hazardous materials storage', action: 'Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any rescued or displaced occupants.' },
       { phase: 'En Route', text: 'Confirm hydrant vs. rural tanker shuttle plan based on address.' },
       { phase: 'Size-Up', text: 'Complete 360° walk-around; identify basement/walkout, construction type, and exposures.' },
       { phase: 'Command', text: 'Establish formal Incident Command, tactical channel, and Accountability.' },
       { phase: 'Utilities', text: 'Control electric meter/disconnect and exterior LP/natural gas tanks.' },
-      { phase: 'Safety', text: 'Confirm water supply (>500 gpm sustained) before interior offensive push.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any rescued or displaced occupants.' }
+      { phase: 'Safety', text: 'Confirm water supply (>500 gpm sustained) before interior offensive push.' }
     ]
   },
   {
@@ -64,11 +64,11 @@ const QRH_CARDS = [
       { condition: 'Commercial semi-truck, tanker, or unknown cargo placard', action: 'Approach uphill/upwind; check DOT ERG placard before closing within 300 ft.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout extrication, treatment, and transfer.' },
       { phase: 'Traffic', text: 'Position apparatus angled 30–45° upstream to shield work area.' },
       { phase: 'Stabilize', text: 'Chock wheels, deploy step-chocks/struts on rollovers, and disconnect 12V battery.' },
       { phase: 'Hazard', text: 'Check for fuel leaks, deployed/undeployed airbags, and EV/hybrid orange cables.' },
       { phase: 'Patient', text: 'Rapid trauma triage; coordinate c-spine/extrication pathway with EMS.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout extrication, treatment, and transfer.' },
       { phase: 'Hazmat', text: 'Contain radiator/oil/fuel runoff from storm drains or waterways.' }
     ]
   },
@@ -88,10 +88,10 @@ const QRH_CARDS = [
       { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Medical standby if time-critical stroke/STEMI/trauma.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout assessment, treatment, and transfer.' },
       { phase: 'BSI / Scene', text: 'Don gloves/eye protection; verify scene safety and pet containment.' },
       { phase: 'Primary', text: 'Assess ABCs, mental status (AVPU), and obtain full baseline vital signs.' },
       { phase: 'Gear', text: 'Bring jump bag, O2, suction, and AED inside on initial entry.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety throughout assessment, treatment, and transfer.' },
       { phase: 'Handoff', text: 'Prepare concise MIST/SBAR report and assist EMS crew with stretcher load.' }
     ]
   },
@@ -114,11 +114,11 @@ const QRH_CARDS = [
       { condition: 'Vehicle parked near structure, barn, or dry brush', action: 'Deploy 1st line between vehicle and exposure before attacking main vehicle body.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any vehicle occupants require evaluation or care.' },
       { phase: 'Approach', text: 'Approach uphill/upwind at 45° corner angle (avoid front/rear bumper struts).' },
       { phase: 'PPE', text: 'Full structural turnout gear + SCBA required (toxic plastics/batteries).' },
       { phase: 'Attack', text: 'Pull 1¾" bumper/crosslay line; knock down exterior then pop hood/trunk.' },
-      { phase: 'Overhaul', text: 'Use TIC to check battery tray, fuel tank, and nearby grass for extension.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any vehicle occupants require evaluation or care.' }
+      { phase: 'Overhaul', text: 'Use TIC to check battery tray, fuel tank, and nearby grass for extension.' }
     ]
   },
   {
@@ -229,11 +229,11 @@ const QRH_CARDS = [
       { condition: 'Exterior residential LP tank relief valve venting', action: 'Do not extinguish if burning unless fuel can be shut off; cool tank from safe distance.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any exposed or symptomatic occupants.' },
       { phase: 'Stage', text: 'Park uphill/upwind; do not park over manholes or storm grates.' },
       { phase: 'Monitor', text: 'Zero 4-gas monitor in clean air before entering structure.' },
       { phase: 'Control', text: 'Shut off exterior gas meter/tank valve if safe and accessible.' },
-      { phase: 'Ventilate', text: 'Use intrinsically safe ventilation only after source is isolated.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety for any exposed or symptomatic occupants.' }
+      { phase: 'Ventilate', text: 'Use intrinsically safe ventilation only after source is isolated.' }
     ]
   },
   {
@@ -273,10 +273,10 @@ const QRH_CARDS = [
       { condition: 'Transformer or pole fire igniting surrounding grass/brush', action: 'Protect exposures from safe standoff distance; do NOT apply straight stream to energized gear.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any occupant or bystander is injured or shocked.' },
       { phase: 'Perimeter', text: 'Block roadway completely with apparatus and hazard tape at least one span away.' },
       { phase: 'Ground', text: 'Watch for ground gradient / arcing on wet asphalt or fences.' },
-      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety if any occupant or bystander is injured or shocked.' }
+      { phase: 'Utility', text: 'Provide pole number and exact GPS/address to Post 5 for utility expedite.' }
     ]
   },
   {
@@ -293,9 +293,9 @@ const QRH_CARDS = [
       { condition: 'Tree blocking roadway with entangled power/comm lines', action: 'Reclassify to Electrical/Utility Hazard; stage back and notify utility + road dept.' }
     ],
     checklist: [
+      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety during lift assists or resident interactions.' },
       { phase: 'Assess', text: 'Confirm no hidden medical emergency or structural hazard on arrival.' },
       { phase: 'Assist', text: 'Use proper body mechanics and safe equipment for lift/service task.' },
-      { phase: 'Patient Care', text: 'Ensure patient privacy, comfort, and safety during lift assists or resident interactions.' },
       { phase: 'Clear', text: 'Document resolution with Post 5 and return in service.' }
     ]
   }
@@ -700,6 +700,10 @@ function renderActiveCard() {
           ${card.checklist.map((item, idx) => {
             const key = `${card.id}_${idx}`;
             const checked = Boolean(state.checkedItems[key]);
+            const isPatientPriority = item.phase === 'Patient Care';
+            const badgeClass = isPatientPriority
+              ? 'bg-rose-950/90 text-rose-300 border border-rose-500/50'
+              : 'bg-slate-800 text-cyan-300';
             return `
               <button
                 type="button"
@@ -707,7 +711,9 @@ function renderActiveCard() {
                 class="wt-check-item w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${
                   checked
                     ? 'bg-emerald-950/30 border-emerald-600/50 text-slate-400'
-                    : 'bg-slate-950/70 hover:bg-slate-800/70 border-slate-800 text-slate-100'
+                    : isPatientPriority
+                      ? 'bg-rose-950/25 hover:bg-rose-950/40 border-rose-500/40 text-slate-100'
+                      : 'bg-slate-950/70 hover:bg-slate-800/70 border-slate-800 text-slate-100'
                 }"
               >
                 <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border flex items-center justify-center text-xs font-black ${
@@ -716,7 +722,7 @@ function renderActiveCard() {
                     : 'border-slate-600 text-transparent'
                 }">✓</span>
                 <div class="flex-1">
-                  <span class="inline-block text-[10px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 mr-1.5">
+                  <span class="inline-block text-[10px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded ${badgeClass} mr-1.5">
                     ${escapeHtml(item.phase)}
                   </span>
                   <span class="text-sm font-medium ${checked ? 'line-through opacity-75' : ''}">
