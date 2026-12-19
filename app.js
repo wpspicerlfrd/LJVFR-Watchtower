@@ -19,8 +19,8 @@ const DEPARTMENT_CONFIG = {
   station: '531 Lake Jericho Rd, Smithfield, KY',
   apparatus: {
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
-    '6688': { label: 'Squad / Rescue 6688', role: 'MVA / Rescue / Support' },
-    '6691': { label: 'Engine / Utility 6691', role: 'EMS / Manpower / Support' },
+    '6688': { label: 'Rescue 6688', role: 'MVA / Rescue / Support' },
+    '6691': { label: 'Utility 6691', role: 'EMS / Manpower / Support' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' }
   }
