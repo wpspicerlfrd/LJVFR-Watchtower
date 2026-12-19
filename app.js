@@ -1,6 +1,5 @@
 /**
  * LJVFR Watchtower — Self-Contained Root PWA Controller
- * Uses DEFAULT_GAS_URL as fallback while allowing per-device overrides.
  */
 
 const DEFAULT_GAS_URL =
@@ -301,6 +300,17 @@ const STORAGE_KEYS = {
   LAST_CAD: 'ljvfr_watchtower_last_cad_v1'
 };
 
+const SHARE_APP_URL = (() => {
+  try {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    return url.toString();
+  } catch {
+    return window.location.href;
+  }
+})();
+
 const savedOverrideUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
 
 const state = {
@@ -329,6 +339,14 @@ const els = {
   saveWebhookBtn: document.getElementById('saveWebhookBtn'),
   testCadBtn: document.getElementById('testCadBtn'),
   clearCadBtn: document.getElementById('clearCadBtn'),
+  shareAppBtn: document.getElementById('shareAppBtn'),
+  shareModal: document.getElementById('shareModal'),
+  closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+  shareQrBox: document.getElementById('shareQrBox'),
+  shareUrlInput: document.getElementById('shareUrlInput'),
+  smsShareLink: document.getElementById('smsShareLink'),
+  copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
+  nativeShareBtn: document.getElementById('nativeShareBtn'),
   toast: document.getElementById('toast')
 };
 
@@ -464,7 +482,7 @@ function renderCadBanner() {
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-mono text-slate-300">${formatTime(cad.timestamp)}</span>
-          <button id="dismissCadBtn" class="text-xs text-slate-300 hover:text-white bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">Dismiss</button>
+          <button id="dismissCadBtn" type="button" class="text-xs text-slate-300 hover:text-white bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">Dismiss</button>
         </div>
       </div>
 
@@ -535,6 +553,7 @@ function renderSelectorGrid() {
     const active = card.id === state.selectedCardId;
     return `
       <button
+        type="button"
         data-card-id="${card.id}"
         class="wt-run-tile text-left p-3 rounded-xl border transition-all active:scale-[0.98] ${
           active
@@ -607,6 +626,7 @@ function renderActiveCard() {
 
         <button
           id="copyRunOrderBtn"
+          type="button"
           class="bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 transition"
         >
           <span>📋 Copy Run Order</span>
@@ -619,6 +639,7 @@ function renderActiveCard() {
           ${hasSpecial ? `
             <button
               id="toggleSpecialBtn"
+              type="button"
               class="text-xs font-bold px-3 py-1 rounded-lg border transition ${
                 state.specialActive
                   ? 'bg-amber-500/20 border-amber-500 text-amber-300'
@@ -674,6 +695,7 @@ function renderActiveCard() {
             const checked = Boolean(state.checkedItems[key]);
             return `
               <button
+                type="button"
                 data-check-key="${key}"
                 class="wt-check-item w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${
                   checked
@@ -725,6 +747,28 @@ function renderActiveCard() {
       renderActiveCard();
     });
   });
+}
+
+function buildSmsShareHref(url) {
+  const message = encodeURIComponent(`LJVFR Watchtower (Station 66 QRH & Dispatch): ${url}`);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  return isIOS ? `sms:&body=${message}` : `sms:?body=${message}`;
+}
+
+function renderShareQr(container, url) {
+  if (!container) return;
+  container.innerHTML = '';
+
+  const img = document.createElement('img');
+  img.width = 180;
+  img.height = 180;
+  img.alt = 'QR code for LJVFR Watchtower';
+  img.className = 'rounded';
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+  img.onerror = () => {
+    container.innerHTML = '<span class="text-xs text-slate-700 font-semibold text-center">Offline — use Text Link or Copy URL below.</span>';
+  };
+  container.appendChild(img);
 }
 
 async function fetchGasLatest(baseUrl) {
@@ -808,10 +852,10 @@ function startPolling() {
 
 function escapeHtml(str) {
   return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
 }
 
 function formatTime(iso) {
@@ -846,6 +890,41 @@ els.resetChecksBtn?.addEventListener('click', () => {
   localStorage.removeItem(STORAGE_KEYS.CHECKS);
   renderActiveCard();
   showToast('All checklist items cleared');
+});
+
+els.shareAppBtn?.addEventListener('click', () => {
+  els.shareUrlInput.value = SHARE_APP_URL;
+  els.smsShareLink.href = buildSmsShareHref(SHARE_APP_URL);
+  renderShareQr(els.shareQrBox, SHARE_APP_URL);
+  if (navigator.share) {
+    els.nativeShareBtn?.classList.remove('hidden');
+  }
+  els.shareModal?.classList.remove('hidden');
+});
+
+els.closeShareModalBtn?.addEventListener('click', () => {
+  els.shareModal?.classList.add('hidden');
+});
+
+els.copyShareUrlBtn?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(SHARE_APP_URL);
+    showToast('GitHub Pages URL copied');
+  } catch {
+    showToast(SHARE_APP_URL);
+  }
+});
+
+els.nativeShareBtn?.addEventListener('click', async () => {
+  try {
+    await navigator.share({
+      title: 'LJVFR Watchtower',
+      text: 'Lake Jericho VFD tactical QRH & dispatch PWA',
+      url: SHARE_APP_URL
+    });
+  } catch {
+    // User dismissed share sheet
+  }
 });
 
 els.cadSetupBtn?.addEventListener('click', () => {
