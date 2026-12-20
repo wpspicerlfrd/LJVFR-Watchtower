@@ -1,51 +1,31 @@
 /**
  * LJVFR Watchtower — Service Worker
- * - Cache-first with background refresh for local app shell & assets
- * - Network-only (never cached) for Google Apps Script live CAD feeds
- * - Safe fallback to cached ./index.html for offline navigations
  */
 
-const CACHE_VERSION = 'ljvfr-watchtower-v5.3';
-const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const SW_VERSION = 'v5.4';
+const CACHE_NAME = `ljvfr-watchtower-${SW_VERSION}`;
 
-const PRECACHE_URLS = [
+const PRECACHE_ASSETS = [
   './',
   './index.html',
   './app.js',
-  './styles.css',
-  './manifest.json',
-  './icon.png'
+  './manifest.json'
 ];
 
-function isLiveFeedRequest(url) {
-  return (
-    url.hostname === 'script.google.com' ||
-    url.hostname === 'script.googleusercontent.com' ||
-    url.hostname.endsWith('.googleusercontent.com') && url.pathname.includes('/macros/')
-  );
-}
-
-function isSameOriginAsset(url) {
-  return url.origin === self.location.origin;
-}
-
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then(cache => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_ASSETS))
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches
-      .keys()
+    caches.keys()
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => key.startsWith('ljvfr-watchtower-') && key !== STATIC_CACHE)
+            .filter(key => key.startsWith('ljvfr-watchtower-') && key !== CACHE_NAME)
             .map(key => caches.delete(key))
         )
       )
@@ -54,54 +34,38 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: SW_VERSION, cacheName: CACHE_NAME });
+  }
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
 self.addEventListener('fetch', event => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
 
-  const url = new URL(request.url);
+  const url = new URL(req.url);
 
-  // Never intercept or cache live Google Apps Script CAD polls / JSONP calls
-  if (isLiveFeedRequest(url)) {
+  // Never cache Google Apps Script live CAD feed or external map/QR requests
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
     return;
   }
 
-  // Navigation requests: network first, offline fallback to cached index.html
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(STATIC_CACHE).then(cache => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html').then(cached => cached || caches.match('./')))
-    );
-    return;
-  }
+  // Only handle same-origin app shell files
+  if (url.origin !== self.location.origin) return;
 
-  // Same-origin static assets: stale-while-revalidate
-  if (isSameOriginAsset(url)) {
-    event.respondWith(
-      caches.match(request).then(cached => {
-        const networkFetch = fetch(request)
-          .then(response => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(STATIC_CACHE).then(cache => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
+  // Network-first for HTML, JS, and Manifest so updates land immediately
+  event.respondWith(
+    fetch(req)
+      .then(networkRes => {
+        if (networkRes && networkRes.ok) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        }
+        return networkRes;
       })
-    );
-  }
+      .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+  );
 });
