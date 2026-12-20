@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -16,6 +16,61 @@
     body {
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Daylight / Sunlit overrides while preserving high-contrast CAD & tactical accents */
+    html[data-theme="light"] body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    html[data-theme="light"] header {
+      background-color: rgba(248, 250, 252, 0.96);
+      border-color: #cbd5e1;
+    }
+    html[data-theme="light"] .bg-slate-950,
+    html[data-theme="light"] .bg-slate-950\/95,
+    html[data-theme="light"] .bg-slate-950\/90,
+    html[data-theme="light"] .bg-slate-950\/80,
+    html[data-theme="light"] .bg-slate-950\/70,
+    html[data-theme="light"] .bg-slate-950\/60 {
+      background-color: #ffffff;
+    }
+    html[data-theme="light"] .bg-slate-900,
+    html[data-theme="light"] .bg-slate-900\/70,
+    html[data-theme="light"] .bg-slate-900\/60 {
+      background-color: #f1f5f9;
+    }
+    html[data-theme="light"] .bg-slate-800,
+    html[data-theme="light"] .bg-slate-800\/90,
+    html[data-theme="light"] .bg-slate-800\/80 {
+      background-color: #e2e8f0;
+    }
+    html[data-theme="light"] .border-slate-800,
+    html[data-theme="light"] .border-slate-700 {
+      border-color: #cbd5e1;
+    }
+    html[data-theme="light"] .text-white,
+    html[data-theme="light"] .text-slate-100,
+    html[data-theme="light"] .text-slate-200 {
+      color: #0f172a;
+    }
+    html[data-theme="light"] .text-slate-300,
+    html[data-theme="light"] .text-slate-400 {
+      color: #475569;
+    }
+    html[data-theme="light"] .wt-cad-alert {
+      background-color: #fef2f2;
+      border-color: #dc2626;
+    }
+    html[data-theme="light"] .wt-cad-alert .text-white,
+    html[data-theme="light"] .wt-cad-alert .text-slate-100 {
+      color: #111827;
+    }
+    html[data-theme="light"] .wt-cad-alert .text-red-300 {
+      color: #991b1b;
+    }
+    html[data-theme="light"] .wt-cad-alert .text-amber-300 {
+      color: #92400e;
     }
   </style>
 </head>
@@ -157,16 +212,30 @@
         </button>
       </div>
 
-      <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-400">App & Service Worker Build</span>
-        <button
-          id="swVersionBadge"
-          type="button"
-          title="Tap to check for Service Worker update"
-          class="text-[11px] font-mono text-slate-300 hover:text-white bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg transition"
-        >
-          SW v5.4
-        </button>
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold text-slate-300 block">Display Mode (GPS Solar Auto)</span>
+            <span id="themeStatusText" class="text-[10px] font-mono text-slate-400">Auto (Solar)</span>
+          </div>
+          <div id="themeModeGroup" class="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5">
+            <button type="button" data-theme-mode="auto" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-600 text-white">Auto</button>
+            <button type="button" data-theme-mode="dark" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white">Dark</button>
+            <button type="button" data-theme-mode="light" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white">Light</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">App & Service Worker Build</span>
+          <button
+            id="swVersionBadge"
+            type="button"
+            title="Tap to check for Service Worker update"
+            class="text-[11px] font-mono text-slate-300 hover:text-white bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg transition"
+          >
+            SW v5.4
+          </button>
+        </div>
       </div>
     </div>
   </div>
