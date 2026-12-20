@@ -3,10 +3,12 @@
  * Lake Jericho Volunteer Fire Department (6600)
  */
 
-const APP_VERSION = 'v2026.12.20-1';
+const APP_VERSION = 'v5.4';
 
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
+
+const DEFAULT_SOLAR_COORDS = { lat: 38.35, lon: -85.37 }; // Lake Jericho / Smithfield fallback
 
 const COMMAND_STAFF = [
   { name: 'Chief Patterson', phone: '502-743-1137' },
@@ -406,7 +408,9 @@ const STORAGE_KEYS = {
   CHECKS: 'ljvfr_watchtower_checks_v1',
   GAS_URL: 'ljvfr_watchtower_gas_url_v1',
   LAST_CAD: 'ljvfr_watchtower_last_cad_v1',
-  DISMISSED_CAD: 'ljvfr_watchtower_dismissed_cad_v1'
+  DISMISSED_CAD: 'ljvfr_watchtower_dismissed_cad_v1',
+  THEME_MODE: 'ljvfr_watchtower_theme_mode_v1',
+  COORDS: 'ljvfr_watchtower_coords_v1'
 };
 
 const SHARE_APP_URL = (() => {
@@ -421,6 +425,7 @@ const SHARE_APP_URL = (() => {
 })();
 
 const savedOverrideUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+const savedThemeMode = localStorage.getItem(STORAGE_KEYS.THEME_MODE) || 'auto';
 
 const state = {
   selectedCardId: QRH_CARDS[0].id,
@@ -431,7 +436,9 @@ const state = {
   cadAlert: null,
   dismissedCadSig: localStorage.getItem(STORAGE_KEYS.DISMISSED_CAD) || '',
   gasUrl: savedOverrideUrl || DEFAULT_GAS_URL,
+  themeMode: ['auto', 'dark', 'light'].includes(savedThemeMode) ? savedThemeMode : 'auto',
   pollTimer: null,
+  themeTimer: null,
   swRegistration: null
 };
 
@@ -445,6 +452,8 @@ const els = {
   cadSetupBtn: document.getElementById('cadSetupBtn'),
   feedStatusDot: document.getElementById('feedStatusDot'),
   swVersionBadge: document.getElementById('swVersionBadge'),
+  themeModeGroup: document.getElementById('themeModeGroup'),
+  themeStatusText: document.getElementById('themeStatusText'),
   cadModal: document.getElementById('cadModal'),
   closeCadModalBtn: document.getElementById('closeCadModalBtn'),
   webhookUrlInput: document.getElementById('webhookUrlInput'),
@@ -474,6 +483,115 @@ function safeJsonParse(raw, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function getCachedCoords() {
+  const saved = safeJsonParse(localStorage.getItem(STORAGE_KEYS.COORDS), null);
+  if (saved && typeof saved.lat === 'number' && typeof saved.lon === 'number' && Date.now() - saved.ts < 6 * 60 * 60 * 1000) {
+    return { lat: saved.lat, lon: saved.lon, source: 'GPS' };
+  }
+  return { ...DEFAULT_SOLAR_COORDS, source: 'Station' };
+}
+
+function computeSolarDaylight(lat, lon, date = new Date()) {
+  const rad = Math.PI / 180;
+  const startOfYear = new Date(date.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((date - startOfYear) / 86400000);
+  const lngHour = lon / 15;
+
+  const calcEdge = isSunrise => {
+    const t = dayOfYear + ((isSunrise ? 6 : 18) - lngHour) / 24;
+    const M = (0.9856 * t) - 3.289;
+    let L = M + (1.916 * Math.sin(M * rad)) + (0.020 * Math.sin(2 * M * rad)) + 282.634;
+    L = ((L % 360) + 360) % 360;
+
+    let RA = Math.atan(0.91764 * Math.tan(L * rad)) / rad;
+    RA = ((RA % 360) + 360) % 360;
+    const Lquadrant = Math.floor(L / 90) * 90;
+    const RAquadrant = Math.floor(RA / 90) * 90;
+    RA = (RA + (Lquadrant - RAquadrant)) / 15;
+
+    const sinDec = 0.39782 * Math.sin(L * rad);
+    const cosDec = Math.cos(Math.asin(sinDec));
+    const cosH = (Math.cos(90.833 * rad) - (sinDec * Math.sin(lat * rad))) / (cosDec * Math.cos(lat * rad));
+    if (cosH > 1 || cosH < -1) return null;
+
+    const H = (isSunrise ? 360 - (Math.acos(cosH) / rad) : (Math.acos(cosH) / rad)) / 15;
+    const localOffsetHours = -date.getTimezoneOffset() / 60;
+    const localTime = (H + RA - (0.06571 * t) - 6.622 - lngHour + localOffsetHours + 24) % 24;
+    return localTime * 60;
+  };
+
+  const sunriseMin = calcEdge(true);
+  const sunsetMin = calcEdge(false);
+  if (sunriseMin === null || sunsetMin === null) return true;
+
+  const nowMin = date.getHours() * 60 + date.getMinutes();
+  return nowMin >= sunriseMin && nowMin < sunsetMin;
+}
+
+function renderThemeControls(resolvedTheme, sourceLabel) {
+  if (els.themeModeGroup) {
+    els.themeModeGroup.querySelectorAll('button[data-theme-mode]').forEach(btn => {
+      const active = btn.dataset.themeMode === state.themeMode;
+      btn.className = active
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-600 text-white'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white';
+    });
+  }
+  if (els.themeStatusText) {
+    els.themeStatusText.textContent = state.themeMode === 'auto'
+      ? `Auto (${resolvedTheme === 'light' ? 'Day' : 'Night'} • ${sourceLabel})`
+      : `Manual (${resolvedTheme.toUpperCase()})`;
+  }
+}
+
+function applyTheme(resolvedTheme, sourceLabel = 'Manual') {
+  const root = document.documentElement;
+  root.dataset.theme = resolvedTheme;
+  root.classList.toggle('dark', resolvedTheme === 'dark');
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#020617' : '#f8fafc');
+  }
+  renderThemeControls(resolvedTheme, sourceLabel);
+}
+
+function syncThemeMode() {
+  if (state.themeMode === 'dark' || state.themeMode === 'light') {
+    applyTheme(state.themeMode, 'Manual');
+    return;
+  }
+  const coords = getCachedCoords();
+  const isDay = computeSolarDaylight(coords.lat, coords.lon);
+  applyTheme(isDay ? 'light' : 'dark', coords.source);
+}
+
+function refreshLocationCoords() {
+  if (!('geolocation' in navigator)) return;
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const coords = {
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+        ts: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEYS.COORDS, JSON.stringify(coords));
+      syncThemeMode();
+    },
+    () => {
+      syncThemeMode();
+    },
+    { maximumAge: 3600000, timeout: 5000, enableHighAccuracy: false }
+  );
+}
+
+function startThemeScheduler() {
+  syncThemeMode();
+  refreshLocationCoords();
+  clearInterval(state.themeTimer);
+  state.themeTimer = setInterval(syncThemeMode, 10 * 60 * 1000);
 }
 
 function sanitizeCadNarrative(text = '') {
@@ -1188,6 +1306,20 @@ function syncNotorietyModal() {
   els.notorietySmsLink.href = buildGroupSmsHref(COMMAND_STAFF.map(c => c.phone), msg);
 }
 
+els.themeModeGroup?.querySelectorAll('button[data-theme-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.themeMode;
+    if (!['auto', 'dark', 'light'].includes(mode)) return;
+    state.themeMode = mode;
+    localStorage.setItem(STORAGE_KEYS.THEME_MODE, mode);
+    if (mode === 'auto') {
+      refreshLocationCoords();
+    }
+    syncThemeMode();
+    showToast(`Theme set to ${mode.toUpperCase()}`);
+  });
+});
+
 els.swVersionBadge?.addEventListener('click', async () => {
   if (!state.swRegistration) {
     showToast(`App ${APP_VERSION} running`);
@@ -1293,6 +1425,7 @@ els.nativeShareBtn?.addEventListener('click', async () => {
 
 els.cadSetupBtn?.addEventListener('click', () => {
   els.webhookUrlInput.value = state.gasUrl;
+  syncThemeMode();
   els.cadModal.classList.remove('hidden');
 });
 
@@ -1345,6 +1478,8 @@ els.clearCadBtn?.addEventListener('click', () => {
 });
 
 (function init() {
+  startThemeScheduler();
+
   const urlCad = parseCadFromUrl();
   if (urlCad) {
     applyIncomingCad(urlCad, 'Active911 Direct URL');
