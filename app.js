@@ -3,6 +3,8 @@
  * Lake Jericho Volunteer Fire Department (6600)
  */
 
+const APP_VERSION = 'v2026.12.20-1';
+
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
 
@@ -429,7 +431,8 @@ const state = {
   cadAlert: null,
   dismissedCadSig: localStorage.getItem(STORAGE_KEYS.DISMISSED_CAD) || '',
   gasUrl: savedOverrideUrl || DEFAULT_GAS_URL,
-  pollTimer: null
+  pollTimer: null,
+  swRegistration: null
 };
 
 const els = {
@@ -441,6 +444,7 @@ const els = {
   resetChecksBtn: document.getElementById('resetChecksBtn'),
   cadSetupBtn: document.getElementById('cadSetupBtn'),
   feedStatusDot: document.getElementById('feedStatusDot'),
+  swVersionBadge: document.getElementById('swVersionBadge'),
   cadModal: document.getElementById('cadModal'),
   closeCadModalBtn: document.getElementById('closeCadModalBtn'),
   webhookUrlInput: document.getElementById('webhookUrlInput'),
@@ -620,6 +624,73 @@ function updateFeedIndicator(connected) {
     els.feedStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
   } else {
     els.feedStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+  }
+}
+
+function renderSwVersion(swVersion = '', statusText = '') {
+  if (!els.swVersionBadge) return;
+  const reported = swVersion || APP_VERSION;
+  const mismatch = swVersion && swVersion !== APP_VERSION ? ` / App ${APP_VERSION}` : '';
+  const status = statusText ? ` (${statusText})` : '';
+  els.swVersionBadge.textContent = `SW ${reported}${mismatch}${status}`;
+}
+
+function queryActiveSwVersion() {
+  const controller = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!controller) return Promise.resolve('');
+
+  return new Promise(resolve => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(''), 1500);
+    channel.port1.onmessage = event => {
+      clearTimeout(timer);
+      resolve((event.data && event.data.version) || '');
+    };
+    controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+  });
+}
+
+async function initServiceWorker() {
+  renderSwVersion(APP_VERSION, 'checking');
+
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
+    renderSwVersion(APP_VERSION, 'local');
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    state.swRegistration = reg;
+
+    const refreshBadge = async fallbackStatus => {
+      const swVer = await queryActiveSwVersion();
+      if (reg.waiting) {
+        renderSwVersion(swVer || APP_VERSION, 'update ready — tap');
+      } else if (reg.installing) {
+        renderSwVersion(swVer || APP_VERSION, 'updating...');
+      } else {
+        renderSwVersion(swVer || APP_VERSION, fallbackStatus || (swVer ? 'active' : 'ready'));
+      }
+    };
+
+    await refreshBadge();
+
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      renderSwVersion(APP_VERSION, 'updating...');
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed') {
+          refreshBadge(navigator.serviceWorker.controller ? 'update ready — tap' : 'active');
+        }
+      });
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      refreshBadge('active');
+    });
+  } catch {
+    renderSwVersion(APP_VERSION, 'offline');
   }
 }
 
@@ -1117,6 +1188,24 @@ function syncNotorietyModal() {
   els.notorietySmsLink.href = buildGroupSmsHref(COMMAND_STAFF.map(c => c.phone), msg);
 }
 
+els.swVersionBadge?.addEventListener('click', async () => {
+  if (!state.swRegistration) {
+    showToast(`App ${APP_VERSION} running`);
+    return;
+  }
+  if (state.swRegistration.waiting) {
+    state.swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    window.location.reload();
+    return;
+  }
+  try {
+    await state.swRegistration.update();
+    showToast(`Checked for updates (${APP_VERSION})`);
+  } catch {
+    showToast(`Offline — ${APP_VERSION}`);
+  }
+});
+
 els.notorietyBtn?.addEventListener('click', () => {
   syncNotorietyModal();
   els.notorietyModal?.classList.remove('hidden');
@@ -1275,8 +1364,5 @@ els.clearCadBtn?.addEventListener('click', () => {
   }
 
   startPolling();
-
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+  initServiceWorker();
 })();
