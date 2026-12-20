@@ -3,7 +3,7 @@
  * Lake Jericho Volunteer Fire Department (6600)
  */
 
-const APP_VERSION = 'v5.4';
+const APP_VERSION = 'v5.5';
 
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
