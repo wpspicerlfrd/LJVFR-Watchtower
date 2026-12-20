@@ -996,15 +996,20 @@ function buildRunOrderString(card) {
 function buildNotorietyMessage() {
   const card = getSelectedCard();
   const cad = state.cadAlert;
-  const parts = [
-    'LJVFR CALL OF NOTORIETY (6600)',
-    `Run: ${card.code} - ${card.title}`
-  ];
+  const parts = ['Lake Jericho Command Notification'];
+
   if (cad?.incidentId) parts.push(`CAD #${cad.incidentId}`);
+  if (cad?.callType) {
+    parts.push(cad.callType);
+  } else if (card?.title) {
+    parts.push(`${card.code} - ${card.title}`);
+  }
   if (cad?.address) parts.push(`Loc: ${cad.address}`);
   if (cad?.apparatus || cad?.units) parts.push(`Units: ${cad.apparatus || cad.units}`);
+
   return parts.join(' | ');
 }
+
 
 function buildGroupSmsHref(phones, message) {
   const digits = phones.map(p => p.replace(/[^+\d]/g, ''));
