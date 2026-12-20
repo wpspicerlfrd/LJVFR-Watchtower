@@ -1,5 +1,6 @@
 /**
  * LJVFR Watchtower — Self-Contained Root PWA Controller
+ * Lake Jericho Volunteer Fire Department (Station 66)
  */
 
 const DEFAULT_GAS_URL =
@@ -18,12 +19,17 @@ const DEPARTMENT_CONFIG = {
   shortName: 'LJVFR',
   station: '531 Lake Jericho Rd, Smithfield, KY',
   apparatus: {
+    '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' },
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
-    '6688': { label: 'Rescue 6688', role: 'Rescue' },
-    '6691': { label: 'Utility 6691', role: 'Utility' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
-    '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' }
-  }
+    '6688': { label: 'Rescue 6688', role: 'Rescue' },
+    '6690': { label: 'Unit 6690', role: 'Support / Command' },
+    '6691': { label: 'Utility 6691', role: 'Utility' }
+  },
+  personnelCodes: new Set([
+    '6600', '6601', '6602', '6603', '6604',
+    '6605', '6606', '6607', '6608', '6609'
+  ])
 };
 
 const COMMAND_CHECKLIST_ITEM = {
@@ -38,19 +44,10 @@ const QRH_CARDS = [
     title: 'Structure Fire',
     category: 'Fire',
     cadAliases: [
-      'STRUCTURE FIRE',
-      'RESIDENTIAL STRUCTURE FIRE',
-      'FIRE - RESIDENTIAL',
-      'FIRE - COMMERCIAL',
-      'RESIDENTIAL FIRE',
-      'COMMERCIAL FIRE',
-      'HOUSE FIRE',
-      'BARN FIRE',
-      'BUILDING FIRE',
-      'WORKING FIRE',
-      'CHIMNEY FIRE',
-      'SMOKE IN RESIDENCE',
-      'VEHICLE FIRE/STRUCTURE'
+      'STRUCTURE FIRE', 'RESIDENTIAL STRUCTURE FIRE', 'FIRE - RESIDENTIAL',
+      'FIRE - COMMERCIAL', 'RESIDENTIAL FIRE', 'COMMERCIAL FIRE', 'HOUSE FIRE',
+      'BARN FIRE', 'BUILDING FIRE', 'WORKING FIRE', 'CHIMNEY FIRE',
+      'SMOKE IN RESIDENCE', 'VEHICLE FIRE/STRUCTURE'
     ],
     firstDue: '6635',
     specialConsiderations: {
@@ -80,31 +77,15 @@ const QRH_CARDS = [
     title: 'Motor Vehicle Accident',
     category: 'Rescue/EMS',
     cadAliases: [
-      'MOTOR VEHICLE ACCIDENT',
-      'MVA',
-      'MVC',
-      'ACCIDENT',
-      'ACCIDENT - PROPERTY DAMAGE',
-      'ACCIDENT - WITH INJURIES',
-      'ACCIDENT WITH INJURIES',
-      'ACCIDENT WITH POSSIBLE INJURIES',
-      'ACCIDENT WITH PROPERTY DAMAGE',
-      'ACCIDENT-PROPERTY DAMAGE',
-      'SINGLE VEHICLE ACCIDENT WITH INJURIES',
-      'VEHICLE ACCIDENT WITH INJURIES',
-      'NON INJURY ACCIDENT',
-      'MVA-NON INJURY',
-      'TRAFFIC CONTROL FOR NON INJURY MVA',
-      'FATAL ACCIDENT',
-      'TRAFFIC ACCIDENT',
-      'COLLISION',
-      'VEHICLE ACCIDENT',
-      'ROLLOVER',
-      'PIN IN',
-      'ENTRAPMENT',
-      'MOTORIST ASSIST',
-      'TRAFFIC HAZARD',
-      'TRAFFIC STOP'
+      'MOTOR VEHICLE ACCIDENT', 'MVA', 'MVC', 'ACCIDENT',
+      'ACCIDENT - PROPERTY DAMAGE', 'ACCIDENT - WITH INJURIES',
+      'ACCIDENT WITH INJURIES', 'ACCIDENT WITH POSSIBLE INJURIES',
+      'ACCIDENT WITH PROPERTY DAMAGE', 'ACCIDENT-PROPERTY DAMAGE',
+      'SINGLE VEHICLE ACCIDENT WITH INJURIES', 'VEHICLE ACCIDENT WITH INJURIES',
+      'NON INJURY ACCIDENT', 'MVA-NON INJURY', 'TRAFFIC CONTROL FOR NON INJURY MVA',
+      'FATAL ACCIDENT', 'TRAFFIC ACCIDENT', 'COLLISION', 'VEHICLE ACCIDENT',
+      'ROLLOVER', 'PIN IN', 'ENTRAPMENT', 'MOTORIST ASSIST',
+      'TRAFFIC HAZARD', 'TRAFFIC STOP'
     ],
     firstDue: '6688',
     specialConsiderations: null,
@@ -131,32 +112,13 @@ const QRH_CARDS = [
     title: 'Medical Response',
     category: 'Rescue/EMS',
     cadAliases: [
-      'MEDICAL',
-      'MEDICAL/INJURY',
-      'MEDICAL CALL',
-      'MEDICAL RESPONSE',
-      'EMS',
-      'EMS ASSIST',
-      'EMS - ALL EMS / MEDICAL CALLS',
-      'EMS - BREATHING PROBLEMS',
-      'BREATHING PROBLEM',
-      'CHEST PAINS',
-      'CHEST PAIN',
-      'CARDIAC ARREST',
-      'STROKE/CVA',
-      'STROKE',
-      'OVERDOSE',
-      'FALL/BACK INJURY',
-      'FALL',
-      'UNCONSCIOUS/UNRESPONSIVE',
-      'UNCONSCIOUS',
-      'SEIZURES/CONVULSIONS',
-      'DIABETIC PROBLEMS',
-      'SEVERE BLEEDING',
-      'TRAUMATIC INJURY',
-      'SICK PERSON',
-      'ASSAULT',
-      'WELFARE CHECK',
+      'MEDICAL', 'MEDICAL/INJURY', 'MEDICAL CALL', 'MEDICAL RESPONSE',
+      'EMS', 'EMS ASSIST', 'EMS - ALL EMS / MEDICAL CALLS',
+      'EMS - BREATHING PROBLEMS', 'BREATHING PROBLEM', 'CHEST PAINS',
+      'CHEST PAIN', 'CARDIAC ARREST', 'STROKE/CVA', 'STROKE', 'OVERDOSE',
+      'FALL/BACK INJURY', 'FALL', 'UNCONSCIOUS/UNRESPONSIVE', 'UNCONSCIOUS',
+      'SEIZURES/CONVULSIONS', 'DIABETIC PROBLEMS', 'SEVERE BLEEDING',
+      'TRAUMATIC INJURY', 'SICK PERSON', 'ASSAULT', 'WELFARE CHECK',
       'ATTEMPT TO LOCATE/CONTACT'
     ],
     firstDue: '6691',
@@ -183,13 +145,8 @@ const QRH_CARDS = [
     title: 'Vehicle Fire',
     category: 'Fire',
     cadAliases: [
-      'VEHICLE FIRE',
-      'FIRE - VEHICLE',
-      'CAR FIRE',
-      'TRUCK FIRE',
-      'SEMI FIRE',
-      'TRACTOR FIRE',
-      'RV FIRE'
+      'VEHICLE FIRE', 'FIRE - VEHICLE', 'CAR FIRE', 'TRUCK FIRE',
+      'SEMI FIRE', 'TRACTOR FIRE', 'RV FIRE'
     ],
     firstDue: '6635',
     specialConsiderations: {
@@ -218,14 +175,8 @@ const QRH_CARDS = [
     title: 'Brush Fire',
     category: 'Fire',
     cadAliases: [
-      'BRUSH FIRE',
-      'FIRE - BRUSH',
-      'WOOD CHIP FIRE',
-      'GRASS FIRE',
-      'WOODS FIRE',
-      'FIELD FIRE',
-      'WILDLAND',
-      'MULCH FIRE'
+      'BRUSH FIRE', 'FIRE - BRUSH', 'WOOD CHIP FIRE', 'GRASS FIRE',
+      'WOODS FIRE', 'FIELD FIRE', 'WILDLAND', 'MULCH FIRE'
     ],
     firstDue: '6677',
     specialConsiderations: {
@@ -253,13 +204,8 @@ const QRH_CARDS = [
     title: 'Smoke in the Area',
     category: 'Fire',
     cadAliases: [
-      'SMOKE IN THE AREA',
-      'SMOKE/SMOKE ODOR IN THE AREA',
-      'SMOKE ODOR',
-      'FIRE - SMOKE - ODOR',
-      'SMOKE INVESTIGATION',
-      'ODOR OF SMOKE',
-      'SMOKE REPORT'
+      'SMOKE IN THE AREA', 'SMOKE/SMOKE ODOR IN THE AREA', 'SMOKE ODOR',
+      'FIRE - SMOKE - ODOR', 'SMOKE INVESTIGATION', 'ODOR OF SMOKE', 'SMOKE REPORT'
     ],
     firstDue: '6635',
     specialConsiderations: {
@@ -286,13 +232,8 @@ const QRH_CARDS = [
     title: 'Illegal Burn',
     category: 'Fire',
     cadAliases: [
-      'ILLEGAL BURN',
-      'ILLEGAL BURN RESPONSE',
-      'FIRE - ILLEGAL BURN',
-      'UNAUTHORIZED BURN',
-      'TRASH FIRE',
-      'BURN COMPLAINT',
-      'OPEN BURN'
+      'ILLEGAL BURN', 'ILLEGAL BURN RESPONSE', 'FIRE - ILLEGAL BURN',
+      'UNAUTHORIZED BURN', 'TRASH FIRE', 'BURN COMPLAINT', 'OPEN BURN'
     ],
     firstDue: '6677',
     specialConsiderations: {
@@ -319,12 +260,8 @@ const QRH_CARDS = [
     title: 'Fire Alarm',
     category: 'Alarms/Hazards',
     cadAliases: [
-      'FIRE ALARM',
-      'ALARM - FIRE',
-      'COMMERCIAL ALARM',
-      'RESIDENTIAL ALARM',
-      'SMOKE DETECTOR',
-      'ALARM SOUNDING'
+      'FIRE ALARM', 'ALARM - FIRE', 'COMMERCIAL ALARM',
+      'RESIDENTIAL ALARM', 'SMOKE DETECTOR', 'ALARM SOUNDING'
     ],
     firstDue: '6635',
     specialConsiderations: null,
@@ -347,15 +284,9 @@ const QRH_CARDS = [
     title: 'Gas Leak',
     category: 'Alarms/Hazards',
     cadAliases: [
-      'GAS LEAK',
-      'PROPANE TANK SMOKING',
-      'CARBON MONOXIDE ALARM',
-      'TRAIN INCIDENT',
-      'ODOR OF GAS',
-      'NATURAL GAS',
-      'PROPANE LEAK',
-      'LP LEAK',
-      'GAS LINE'
+      'GAS LEAK', 'PROPANE TANK SMOKING', 'CARBON MONOXIDE ALARM',
+      'TRAIN INCIDENT', 'ODOR OF GAS', 'NATURAL GAS', 'PROPANE LEAK',
+      'LP LEAK', 'GAS LINE'
     ],
     firstDue: '6635',
     specialConsiderations: null,
@@ -380,12 +311,8 @@ const QRH_CARDS = [
     title: 'Unknown Fire',
     category: 'Fire',
     cadAliases: [
-      'UNKNOWN FIRE',
-      'FIRE - MISC',
-      'FIRE UNK',
-      'OUTSIDE FIRE',
-      'UNSPECIFIED FIRE',
-      'INVESTIGATION FIRE'
+      'UNKNOWN FIRE', 'FIRE - MISC', 'FIRE UNK',
+      'OUTSIDE FIRE', 'UNSPECIFIED FIRE', 'INVESTIGATION FIRE'
     ],
     firstDue: '6635',
     specialConsiderations: {
@@ -410,18 +337,10 @@ const QRH_CARDS = [
     title: 'Electrical / Utility Hazard',
     category: 'Alarms/Hazards',
     cadAliases: [
-      'ELECTRICAL / UTILITY HAZARD',
-      'FIRE - ELECTRICAL',
-      'POSSIBLE DOWN LINES',
-      'UTILITY TROUBLE/EMERGENCIES',
-      'ELECTRICAL',
-      'UTILITY HAZARD',
-      'POWER LINE',
-      'WIRE DOWN',
-      'WIRES DOWN',
-      'TRANSFORMER',
-      'POLE FIRE',
-      'ARCING WIRES'
+      'ELECTRICAL / UTILITY HAZARD', 'FIRE - ELECTRICAL', 'POSSIBLE DOWN LINES',
+      'UTILITY TROUBLE/EMERGENCIES', 'ELECTRICAL', 'UTILITY HAZARD',
+      'POWER LINE', 'WIRE DOWN', 'WIRES DOWN', 'TRANSFORMER',
+      'POLE FIRE', 'ARCING WIRES'
     ],
     firstDue: '6635',
     specialConsiderations: null,
@@ -445,14 +364,9 @@ const QRH_CARDS = [
     title: 'Public Assist',
     category: 'Rescue/EMS',
     cadAliases: [
-      'PUBLIC ASSIST',
-      'SERVICE CALL',
-      'LIFT ASSIST',
-      'SEVERE WEATHER REPORTS/DAM',
-      'PHONE OUTAGES & OTHER PROBLEMS',
-      'LOCKOUT',
-      'WATER PROBLEM',
-      'TREE DOWN'
+      'PUBLIC ASSIST', 'SERVICE CALL', 'LIFT ASSIST',
+      'SEVERE WEATHER REPORTS/DAM', 'PHONE OUTAGES & OTHER PROBLEMS',
+      'LOCKOUT', 'WATER PROBLEM', 'TREE DOWN'
     ],
     firstDue: '6691',
     specialConsiderations: null,
@@ -511,7 +425,7 @@ const state = {
   categoryFilter: 'ALL',
   searchQuery: '',
   specialActive: true,
-  checkedItems: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHECKS) || '{}'),
+  checkedItems: safeJsonParse(localStorage.getItem(STORAGE_KEYS.CHECKS), {}),
   cadAlert: null,
   dismissedCadSig: localStorage.getItem(STORAGE_KEYS.DISMISSED_CAD) || '',
   gasUrl: savedOverrideUrl || DEFAULT_GAS_URL,
@@ -550,6 +464,34 @@ const els = {
   toast: document.getElementById('toast')
 };
 
+function safeJsonParse(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function sanitizeCadNarrative(text = '') {
+  return String(text || '')
+    .replace(/CALLERPHONE\s*:\s*[0-9\-().\s]+/gi, 'CALLERPHONE: [REDACTED]')
+    .replace(/\b\d{3}[-.]\d{3}[-.]\d{4}\b/g, '[REDACTED]')
+    .trim();
+}
+
+function extractPost5Units(text = '') {
+  const matches = String(text || '').toUpperCase().match(/\b05LJ(66\d{2})\b/g) || [];
+  const all = Array.from(new Set(matches.map(m => m.replace(/^05LJ/, ''))));
+  const apparatus = all.filter(u => Boolean(DEPARTMENT_CONFIG.apparatus[u]));
+  const personnel = all.filter(u => DEPARTMENT_CONFIG.personnelCodes.has(u));
+  return { all, apparatus, personnel };
+}
+
+function extractCadNumber(text = '') {
+  const m = String(text || '').match(/\bCAD\s*#?\s*[:\-]?\s*(\d{4}-\d+|\d{6,})\b/i);
+  return m ? m[1] : '';
+}
+
 function normalizeCadPayload(raw = {}) {
   const get = (...keys) => {
     for (const k of keys) {
@@ -560,24 +502,43 @@ function normalizeCadPayload(raw = {}) {
     return '';
   };
 
-  const address = get('address', 'addr', 'location', 'incident_location', 'street');
+  const street = get('address', 'addr', 'location', 'incident_location', 'street');
+  const place = get('place');
   const city = get('city', 'town');
+  const stateCode = get('state');
   const crossStreet = get('cross_street', 'cross', 'xstreet', 'crossStreet');
   const callType = get('type', 'call_type', 'title', 'incident_type', 'nature', 'description');
-  const notes = get('notes', 'details', 'narrative', 'cad_notes', 'comments', 'post5', 'msg', 'message');
-  const units = get('units', 'dispatched_units', 'assigned_units', 'apparatus');
-  const incidentId = get('id', 'incident_id', 'cad_id', 'run_number', 'alarm_id', 'cad_code');
+  const notes = sanitizeCadNarrative(
+    get('notes', 'details', 'narrative', 'cad_notes', 'comments', 'post5', 'msg', 'message')
+  );
+
+  const explicitUnits = get('units', 'dispatched_units', 'assigned_units', 'apparatus', 'unit');
+  const parsedUnits = extractPost5Units(`${explicitUnits} ${notes}`);
+  const units = explicitUnits || parsedUnits.all.join(', ');
+  const apparatus = get('apparatus') || parsedUnits.apparatus.join(', ');
+  const personnel = get('lj_personnel') || parsedUnits.personnel.join(', ');
+
+  const incidentId = get('id', 'incident_id', 'cad_id', 'run_number', 'alarm_id', 'cad_code')
+    || extractCadNumber(notes);
   const lat = get('lat', 'latitude');
   const lon = get('lon', 'lng', 'longitude');
   const timestamp = get('timestamp', 'time', 'received_at') || new Date().toISOString();
 
+  const addressParts = [street, city].filter(Boolean);
+  const address = addressParts.join(', ') || street || place;
+
   return {
     incidentId,
     callType,
-    address: [address, city].filter(Boolean).join(', ') || address,
+    address,
+    place,
+    city,
+    state: stateCode,
     crossStreet,
     notes,
     units,
+    apparatus,
+    personnel,
     lat,
     lon,
     timestamp,
@@ -592,9 +553,10 @@ function getCadSignature(raw = {}) {
     : normalizeCadPayload(raw);
   return JSON.stringify([
     cad.incidentId || '',
-    cad.timestamp || '',
     cad.address || '',
-    cad.callType || ''
+    cad.callType || '',
+    cad.units || '',
+    cad.notes || ''
   ]);
 }
 
@@ -746,6 +708,7 @@ function renderCadBanner() {
             <span class="text-base font-bold text-white">${escapeHtml(cad.address || mapQuery || 'No address provided')}</span>
             ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded-md">Map ↗</a>` : ''}
           </div>
+          ${cad.place && cad.place !== cad.address ? `<div class="text-xs text-slate-300">Place: <span class="font-semibold text-white">${escapeHtml(cad.place)}</span></div>` : ''}
           ${cad.crossStreet ? `<div class="text-xs text-slate-300">Cross: <span class="font-semibold text-white">${escapeHtml(cad.crossStreet)}</span></div>` : ''}
         </div>
       </div>
@@ -757,10 +720,11 @@ function renderCadBanner() {
         </div>
       ` : ''}
 
-      ${cad.units ? `
-        <div class="mt-2 text-xs text-slate-300">
-          <span class="font-bold text-slate-400 uppercase">CAD Dispatched Units:</span>
-          <span class="font-mono text-cyan-300 font-semibold">${escapeHtml(cad.units)}</span>
+      ${(cad.apparatus || cad.units) ? `
+        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
+          ${cad.apparatus ? `<div><span class="font-bold text-slate-400 uppercase">LJ Apparatus:</span> <span class="font-mono text-emerald-300 font-semibold">${escapeHtml(cad.apparatus)}</span></div>` : ''}
+          ${cad.personnel ? `<div><span class="font-bold text-slate-400 uppercase">LJ Personnel:</span> <span class="font-mono text-amber-300 font-semibold">${escapeHtml(cad.personnel)}</span></div>` : ''}
+          ${cad.units ? `<div><span class="font-bold text-slate-400 uppercase">CAD Units:</span> <span class="font-mono text-cyan-300 font-semibold">${escapeHtml(cad.units)}</span></div>` : ''}
         </div>
       ` : ''}
     </div>
@@ -849,7 +813,7 @@ function buildNotorietyMessage() {
   ];
   if (cad?.incidentId) parts.push(`CAD #${cad.incidentId}`);
   if (cad?.address) parts.push(`Loc: ${cad.address}`);
-  if (cad?.units) parts.push(`Units: ${cad.units}`);
+  if (cad?.apparatus || cad?.units) parts.push(`Units: ${cad.apparatus || cad.units}`);
   return parts.join(' | ');
 }
 
@@ -1263,12 +1227,16 @@ els.saveWebhookBtn?.addEventListener('click', () => {
 
 els.testCadBtn?.addEventListener('click', () => {
   applyIncomingCad({
-    id: '26-0842',
-    type: 'Structure Fire',
-    address: '4210 Ballardsville Rd, Smithfield, KY',
-    cross_street: 'Lake Jericho Rd / Hwy 53',
-    notes: 'CAMPBELLSBURG (POST 5): CALLER ADVISES SMOKE & FLAMES FROM BARN ROOF. NO HYDRANTS IN AREA. 2 HORSES REMOVED.',
-    units: '6635, 6622, 6691, 6677, 6688'
+    id: '2026-407454',
+    type: 'ACCIDENT - WITH INJURIES',
+    address: '1025 Pendleton Rd',
+    place: 'United States Postal Service',
+    city: 'Pendleton',
+    cross_street: '',
+    notes: '00:24:25 new units: 05HSO111 05CFFD 05LJFD 05LJ6603 05LJ6635 05LJ6691 // AMBULANCE VS HONDA // 05LJ6635 | EXTRICATION COMPLETE',
+    units: '6603, 6635, 6691',
+    lat: '38.46363600',
+    lon: '-85.30556230'
   }, 'Simulated Campbellsburg (Post 5) Dispatch', { isSimulated: true });
   els.cadModal.classList.add('hidden');
   showToast('Loaded sample Campbellsburg (Post 5) dispatch');
@@ -1292,16 +1260,14 @@ els.clearCadBtn?.addEventListener('click', () => {
   if (urlCad) {
     applyIncomingCad(urlCad, 'Active911 Direct URL');
   } else {
-    const savedCad = localStorage.getItem(STORAGE_KEYS.LAST_CAD);
-    if (savedCad) {
-      try {
-        state.cadAlert = JSON.parse(savedCad);
-        const matched = matchCardFromCallType(
-          state.cadAlert.callType,
-          `${state.cadAlert.notes || ''} ${state.cadAlert.units || ''}`
-        );
-        if (matched) state.selectedCardId = matched.id;
-      } catch {}
+    const savedCad = safeJsonParse(localStorage.getItem(STORAGE_KEYS.LAST_CAD), null);
+    if (savedCad && (savedCad.callType || savedCad.address || savedCad.notes)) {
+      state.cadAlert = normalizeCadPayload(savedCad);
+      const matched = matchCardFromCallType(
+        state.cadAlert.callType,
+        `${state.cadAlert.notes || ''} ${state.cadAlert.units || ''}`
+      );
+      if (matched) state.selectedCardId = matched.id;
     }
     renderCadBanner();
     renderSelectorGrid();
