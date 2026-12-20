@@ -2,7 +2,7 @@
  * LJVFR Watchtower — Service Worker
  */
 
-const SW_VERSION = 'v5.5';
+const SW_VERSION = 'v5.6';
 const CACHE_NAME = `ljvfr-watchtower-${SW_VERSION}`;
 
 const PRECACHE_ASSETS = [
