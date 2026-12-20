@@ -37,7 +37,21 @@ const QRH_CARDS = [
     code: 'QRH-01',
     title: 'Structure Fire',
     category: 'Fire',
-    cadAliases: ['STRUCTURE FIRE', 'RESIDENTIAL FIRE', 'COMMERCIAL FIRE', 'HOUSE FIRE', 'BARN FIRE', 'BUILDING FIRE', 'WORKING FIRE', 'CHIMNEY FIRE'],
+    cadAliases: [
+      'STRUCTURE FIRE',
+      'RESIDENTIAL STRUCTURE FIRE',
+      'FIRE - RESIDENTIAL',
+      'FIRE - COMMERCIAL',
+      'RESIDENTIAL FIRE',
+      'COMMERCIAL FIRE',
+      'HOUSE FIRE',
+      'BARN FIRE',
+      'BUILDING FIRE',
+      'WORKING FIRE',
+      'CHIMNEY FIRE',
+      'SMOKE IN RESIDENCE',
+      'VEHICLE FIRE/STRUCTURE'
+    ],
     firstDue: '6635',
     specialConsiderations: {
       unit: '6622',
@@ -65,7 +79,33 @@ const QRH_CARDS = [
     code: 'QRH-02',
     title: 'Motor Vehicle Accident',
     category: 'Rescue/EMS',
-    cadAliases: ['MOTOR VEHICLE ACCIDENT', 'MVA', 'MVC', 'TRAFFIC ACCIDENT', 'COLLISION', 'VEHICLE ACCIDENT', 'ROLLOVER', 'PIN IN', 'ENTRAPMENT'],
+    cadAliases: [
+      'MOTOR VEHICLE ACCIDENT',
+      'MVA',
+      'MVC',
+      'ACCIDENT',
+      'ACCIDENT - PROPERTY DAMAGE',
+      'ACCIDENT - WITH INJURIES',
+      'ACCIDENT WITH INJURIES',
+      'ACCIDENT WITH POSSIBLE INJURIES',
+      'ACCIDENT WITH PROPERTY DAMAGE',
+      'ACCIDENT-PROPERTY DAMAGE',
+      'SINGLE VEHICLE ACCIDENT WITH INJURIES',
+      'VEHICLE ACCIDENT WITH INJURIES',
+      'NON INJURY ACCIDENT',
+      'MVA-NON INJURY',
+      'TRAFFIC CONTROL FOR NON INJURY MVA',
+      'FATAL ACCIDENT',
+      'TRAFFIC ACCIDENT',
+      'COLLISION',
+      'VEHICLE ACCIDENT',
+      'ROLLOVER',
+      'PIN IN',
+      'ENTRAPMENT',
+      'MOTORIST ASSIST',
+      'TRAFFIC HAZARD',
+      'TRAFFIC STOP'
+    ],
     firstDue: '6688',
     specialConsiderations: null,
     additionalUnits: ['6635', '6691', '6677'],
@@ -90,7 +130,35 @@ const QRH_CARDS = [
     code: 'QRH-03',
     title: 'Medical Response',
     category: 'Rescue/EMS',
-    cadAliases: ['MEDICAL', 'MEDICAL RESPONSE', 'EMS', 'CHEST PAIN', 'CARDIAC ARREST', 'BREATHING PROBLEM', 'STROKE', 'OVERDOSE', 'FALL', 'UNCONSCIOUS'],
+    cadAliases: [
+      'MEDICAL',
+      'MEDICAL/INJURY',
+      'MEDICAL CALL',
+      'MEDICAL RESPONSE',
+      'EMS',
+      'EMS ASSIST',
+      'EMS - ALL EMS / MEDICAL CALLS',
+      'EMS - BREATHING PROBLEMS',
+      'BREATHING PROBLEM',
+      'CHEST PAINS',
+      'CHEST PAIN',
+      'CARDIAC ARREST',
+      'STROKE/CVA',
+      'STROKE',
+      'OVERDOSE',
+      'FALL/BACK INJURY',
+      'FALL',
+      'UNCONSCIOUS/UNRESPONSIVE',
+      'UNCONSCIOUS',
+      'SEIZURES/CONVULSIONS',
+      'DIABETIC PROBLEMS',
+      'SEVERE BLEEDING',
+      'TRAUMATIC INJURY',
+      'SICK PERSON',
+      'ASSAULT',
+      'WELFARE CHECK',
+      'ATTEMPT TO LOCATE/CONTACT'
+    ],
     firstDue: '6691',
     specialConsiderations: null,
     additionalUnits: ['6635', '6677'],
@@ -114,7 +182,15 @@ const QRH_CARDS = [
     code: 'QRH-04',
     title: 'Vehicle Fire',
     category: 'Fire',
-    cadAliases: ['VEHICLE FIRE', 'CAR FIRE', 'TRUCK FIRE', 'SEMI FIRE', 'TRACTOR FIRE', 'RV FIRE'],
+    cadAliases: [
+      'VEHICLE FIRE',
+      'FIRE - VEHICLE',
+      'CAR FIRE',
+      'TRUCK FIRE',
+      'SEMI FIRE',
+      'TRACTOR FIRE',
+      'RV FIRE'
+    ],
     firstDue: '6635',
     specialConsiderations: {
       unit: '6622',
@@ -141,7 +217,16 @@ const QRH_CARDS = [
     code: 'QRH-05',
     title: 'Brush Fire',
     category: 'Fire',
-    cadAliases: ['BRUSH FIRE', 'GRASS FIRE', 'WOODS FIRE', 'FIELD FIRE', 'WILDLAND', 'MULCH FIRE'],
+    cadAliases: [
+      'BRUSH FIRE',
+      'FIRE - BRUSH',
+      'WOOD CHIP FIRE',
+      'GRASS FIRE',
+      'WOODS FIRE',
+      'FIELD FIRE',
+      'WILDLAND',
+      'MULCH FIRE'
+    ],
     firstDue: '6677',
     specialConsiderations: {
       unit: '6622',
@@ -167,7 +252,15 @@ const QRH_CARDS = [
     code: 'QRH-06',
     title: 'Smoke in the Area',
     category: 'Fire',
-    cadAliases: ['SMOKE IN THE AREA', 'SMOKE INVESTIGATION', 'ODOR OF SMOKE', 'SMOKE REPORT'],
+    cadAliases: [
+      'SMOKE IN THE AREA',
+      'SMOKE/SMOKE ODOR IN THE AREA',
+      'SMOKE ODOR',
+      'FIRE - SMOKE - ODOR',
+      'SMOKE INVESTIGATION',
+      'ODOR OF SMOKE',
+      'SMOKE REPORT'
+    ],
     firstDue: '6635',
     specialConsiderations: {
       unit: '6677',
@@ -192,7 +285,15 @@ const QRH_CARDS = [
     code: 'QRH-07',
     title: 'Illegal Burn',
     category: 'Fire',
-    cadAliases: ['ILLEGAL BURN', 'UNAUTHORIZED BURN', 'TRASH FIRE', 'BURN COMPLAINT', 'OPEN BURN'],
+    cadAliases: [
+      'ILLEGAL BURN',
+      'ILLEGAL BURN RESPONSE',
+      'FIRE - ILLEGAL BURN',
+      'UNAUTHORIZED BURN',
+      'TRASH FIRE',
+      'BURN COMPLAINT',
+      'OPEN BURN'
+    ],
     firstDue: '6677',
     specialConsiderations: {
       unit: '6622',
@@ -217,7 +318,14 @@ const QRH_CARDS = [
     code: 'QRH-08',
     title: 'Fire Alarm',
     category: 'Alarms/Hazards',
-    cadAliases: ['FIRE ALARM', 'COMMERCIAL ALARM', 'RESIDENTIAL ALARM', 'SMOKE DETECTOR', 'ALARM SOUNDING'],
+    cadAliases: [
+      'FIRE ALARM',
+      'ALARM - FIRE',
+      'COMMERCIAL ALARM',
+      'RESIDENTIAL ALARM',
+      'SMOKE DETECTOR',
+      'ALARM SOUNDING'
+    ],
     firstDue: '6635',
     specialConsiderations: null,
     additionalUnits: ['6622', '6691'],
@@ -238,7 +346,17 @@ const QRH_CARDS = [
     code: 'QRH-09',
     title: 'Gas Leak',
     category: 'Alarms/Hazards',
-    cadAliases: ['GAS LEAK', 'ODOR OF GAS', 'NATURAL GAS', 'PROPANE LEAK', 'LP LEAK', 'GAS LINE'],
+    cadAliases: [
+      'GAS LEAK',
+      'PROPANE TANK SMOKING',
+      'CARBON MONOXIDE ALARM',
+      'TRAIN INCIDENT',
+      'ODOR OF GAS',
+      'NATURAL GAS',
+      'PROPANE LEAK',
+      'LP LEAK',
+      'GAS LINE'
+    ],
     firstDue: '6635',
     specialConsiderations: null,
     additionalUnits: ['6691'],
@@ -261,7 +379,14 @@ const QRH_CARDS = [
     code: 'QRH-10',
     title: 'Unknown Fire',
     category: 'Fire',
-    cadAliases: ['UNKNOWN FIRE', 'FIRE UNK', 'OUTSIDE FIRE', 'UNSPECIFIED FIRE', 'INVESTIGATION FIRE'],
+    cadAliases: [
+      'UNKNOWN FIRE',
+      'FIRE - MISC',
+      'FIRE UNK',
+      'OUTSIDE FIRE',
+      'UNSPECIFIED FIRE',
+      'INVESTIGATION FIRE'
+    ],
     firstDue: '6635',
     specialConsiderations: {
       unit: '6622',
@@ -284,7 +409,20 @@ const QRH_CARDS = [
     code: 'QRH-11',
     title: 'Electrical / Utility Hazard',
     category: 'Alarms/Hazards',
-    cadAliases: ['ELECTRICAL', 'UTILITY HAZARD', 'POWER LINE', 'WIRE DOWN', 'WIRES DOWN', 'TRANSFORMER', 'POLE FIRE', 'ARCING WIRES'],
+    cadAliases: [
+      'ELECTRICAL / UTILITY HAZARD',
+      'FIRE - ELECTRICAL',
+      'POSSIBLE DOWN LINES',
+      'UTILITY TROUBLE/EMERGENCIES',
+      'ELECTRICAL',
+      'UTILITY HAZARD',
+      'POWER LINE',
+      'WIRE DOWN',
+      'WIRES DOWN',
+      'TRANSFORMER',
+      'POLE FIRE',
+      'ARCING WIRES'
+    ],
     firstDue: '6635',
     specialConsiderations: null,
     additionalUnits: ['6691', '6677'],
@@ -306,7 +444,16 @@ const QRH_CARDS = [
     code: 'QRH-12',
     title: 'Public Assist',
     category: 'Rescue/EMS',
-    cadAliases: ['PUBLIC ASSIST', 'SERVICE CALL', 'LIFT ASSIST', 'LOCKOUT', 'WATER PROBLEM', 'TREE DOWN'],
+    cadAliases: [
+      'PUBLIC ASSIST',
+      'SERVICE CALL',
+      'LIFT ASSIST',
+      'SEVERE WEATHER REPORTS/DAM',
+      'PHONE OUTAGES & OTHER PROBLEMS',
+      'LOCKOUT',
+      'WATER PROBLEM',
+      'TREE DOWN'
+    ],
     firstDue: '6691',
     specialConsiderations: null,
     additionalUnits: [],
@@ -322,6 +469,21 @@ const QRH_CARDS = [
       { phase: 'Clear', text: 'Document resolution with Campbellsburg (Post 5) and return in service.' }
     ]
   }
+];
+
+const QRH_MATCH_PRIORITY = [
+  'structure-fire',
+  'electrical-utility-hazard',
+  'vehicle-fire',
+  'brush-fire',
+  'gas-leak',
+  'motor-vehicle-accident',
+  'fire-alarm',
+  'smoke-in-the-area',
+  'illegal-burn',
+  'unknown-fire',
+  'medical-response',
+  'public-assist'
 ];
 
 const STORAGE_KEYS = {
@@ -404,7 +566,9 @@ function normalizeCadPayload(raw = {}) {
   const callType = get('type', 'call_type', 'title', 'incident_type', 'nature', 'description');
   const notes = get('notes', 'details', 'narrative', 'cad_notes', 'comments', 'post5', 'msg', 'message');
   const units = get('units', 'dispatched_units', 'assigned_units', 'apparatus');
-  const incidentId = get('id', 'incident_id', 'cad_id', 'run_number', 'alarm_id');
+  const incidentId = get('id', 'incident_id', 'cad_id', 'run_number', 'alarm_id', 'cad_code');
+  const lat = get('lat', 'latitude');
+  const lon = get('lon', 'lng', 'longitude');
   const timestamp = get('timestamp', 'time', 'received_at') || new Date().toISOString();
 
   return {
@@ -414,6 +578,8 @@ function normalizeCadPayload(raw = {}) {
     crossStreet,
     notes,
     units,
+    lat,
+    lon,
     timestamp,
     raw
   };
@@ -432,14 +598,31 @@ function getCadSignature(raw = {}) {
   ]);
 }
 
-function matchCardFromCallType(callType = '') {
-  const normalized = callType.toUpperCase().trim();
-  if (!normalized) return null;
+function matchCardFromCallType(callType = '', contextText = '') {
+  const normalized = String(callType || '').toUpperCase().trim();
+  const combined = `${normalized} ${String(contextText || '').toUpperCase()}`.trim();
+  if (!combined) return null;
+
+  const orderedCards = QRH_MATCH_PRIORITY
+    .map(id => QRH_CARDS.find(c => c.id === id))
+    .filter(Boolean);
+
+  if (normalized) {
+    const exact = orderedCards.find(
+      c => c.title.toUpperCase() === normalized ||
+        (c.cadAliases || []).some(a => a.toUpperCase() === normalized)
+    );
+    if (exact) return exact;
+
+    const substring = orderedCards.find(
+      c => normalized.includes(c.title.toUpperCase()) ||
+        (c.cadAliases || []).some(a => normalized.includes(a.toUpperCase()))
+    );
+    if (substring) return substring;
+  }
 
   return (
-    QRH_CARDS.find(c => c.title.toUpperCase() === normalized) ||
-    QRH_CARDS.find(c => (c.cadAliases || []).some(a => a.toUpperCase() === normalized)) ||
-    QRH_CARDS.find(c => normalized.includes(c.title.toUpperCase()) || (c.cadAliases || []).some(a => normalized.includes(a.toUpperCase()))) ||
+    orderedCards.find(c => (c.cadAliases || []).some(a => combined.includes(a.toUpperCase()))) ||
     null
   );
 }
@@ -505,7 +688,7 @@ function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Campbellsburg (
   }
   localStorage.setItem(STORAGE_KEYS.LAST_CAD, JSON.stringify(state.cadAlert));
 
-  const matched = matchCardFromCallType(cad.callType);
+  const matched = matchCardFromCallType(cad.callType, `${cad.notes} ${cad.units}`);
   if (matched) {
     selectCard(matched.id);
   } else {
@@ -523,9 +706,10 @@ function renderCadBanner() {
     return;
   }
 
-  const matched = matchCardFromCallType(cad.callType);
-  const mapsUrl = cad.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cad.address)}`
+  const matched = matchCardFromCallType(cad.callType, `${cad.notes || ''} ${cad.units || ''}`);
+  const mapQuery = cad.address || (cad.lat && cad.lon ? `${cad.lat},${cad.lon}` : '');
+  const mapsUrl = mapQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
     : '';
   const headerBadge = cad.isSimulated
     ? 'SIMULATED CAD / CAMPBELLSBURG (POST 5) TEST'
@@ -559,7 +743,7 @@ function renderCadBanner() {
         <div class="md:col-span-7 space-y-1">
           <div class="text-[11px] uppercase tracking-wider text-red-300 font-bold">Incident Location / Address</div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-base font-bold text-white">${escapeHtml(cad.address || 'No address provided')}</span>
+            <span class="text-base font-bold text-white">${escapeHtml(cad.address || mapQuery || 'No address provided')}</span>
             ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1 rounded-md">Map ↗</a>` : ''}
           </div>
           ${cad.crossStreet ? `<div class="text-xs text-slate-300">Cross: <span class="font-semibold text-white">${escapeHtml(cad.crossStreet)}</span></div>` : ''}
@@ -1112,7 +1296,10 @@ els.clearCadBtn?.addEventListener('click', () => {
     if (savedCad) {
       try {
         state.cadAlert = JSON.parse(savedCad);
-        const matched = matchCardFromCallType(state.cadAlert.callType);
+        const matched = matchCardFromCallType(
+          state.cadAlert.callType,
+          `${state.cadAlert.notes || ''} ${state.cadAlert.units || ''}`
+        );
         if (matched) state.selectedCardId = matched.id;
       } catch {}
     }
