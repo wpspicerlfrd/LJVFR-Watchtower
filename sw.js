@@ -5,7 +5,7 @@
  * - Safe fallback to cached ./index.html for offline navigations
  */
 
-const CACHE_VERSION = 'ljvfr-watchtower-v5.1';
+const CACHE_VERSION = 'ljvfr-watchtower-v5.2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 const PRECACHE_URLS = [
