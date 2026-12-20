@@ -1,16 +1,16 @@
 /**
  * LJVFR Watchtower — Self-Contained Root PWA Controller
- * Lake Jericho Volunteer Fire Department (Station 66)
+ * Lake Jericho Volunteer Fire Department (6600)
  */
 
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
 
 const COMMAND_STAFF = [
-  { name: 'Fire Chief Bryan Patterson', phone: '502-743-1137' },
-  { name: 'Deputy Chief Scott Vinup', phone: '502-615-3434' },
-  { name: 'Assistant Chief John Mason', phone: '502-558-3452' },
-  { name: 'Assistant Chief Bill Spicer', phone: '502-224-1865' }
+  { name: 'Chief Patterson', phone: '502-743-1137' },
+  { name: 'Deputy Chief Vinup', phone: '502-615-3434' },
+  { name: 'Assistant Chief Mason', phone: '502-558-3452' },
+  { name: 'Assistant Chief Spicer', phone: '502-224-1865' }
 ];
 
 const DEPARTMENT_CONFIG = {
@@ -23,7 +23,7 @@ const DEPARTMENT_CONFIG = {
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
     '6677': { label: 'Brush 6677', role: 'Wildland / Off-Road' },
     '6688': { label: 'Rescue 6688', role: 'Rescue' },
-    '6690': { label: 'Unit 6690', role: 'Support / Command' },
+    '6690': { label: 'Unit 6690', role: 'Duty Chief' },
     '6691': { label: 'Utility 6691', role: 'Utility' }
   },
   personnelCodes: new Set([
@@ -34,7 +34,7 @@ const DEPARTMENT_CONFIG = {
 
 const COMMAND_CHECKLIST_ITEM = {
   phase: 'Command',
-  text: 'IC: Issue Call of Notority to notify Command Staff (Chief Patterson, DC Vinup, AC Mason, AC Spicer).'
+  text: 'Consider Call of Notority to notify Command Staff.'
 };
 
 const QRH_CARDS = [
@@ -57,7 +57,7 @@ const QRH_CARDS = [
     },
     additionalUnits: ['6691', '6677', '6688'],
     decisionMatrix: [
-      { condition: 'Working fire / heavy smoke or fire showing on arrival', action: 'Strike 2nd Alarm / Tanker Task Force immediately; establish rural water shuttle & dump site.' },
+      { condition: 'Working fire / heavy smoke or fire showing on arrival', action: 'Announce working fire, request additional tankers; establish water shuttle & dump site, consider water supply officer.' },
       { condition: 'Long rural driveway (>300 ft) or narrow bridge / weight limit', action: 'Stage Tanker 6622 & incoming tankers at road; lay LDH supply line in with Engine 6635.' },
       { condition: 'Life hazard / trapped occupants reported by Campbellsburg (Post 5)', action: 'Prioritize VES / primary search on 1st handline; assign dedicated RIT team.' },
       { condition: 'Commercial, agricultural barn, or hazardous materials storage', action: 'Identify run-off, fertilizer/fuel tanks, and truss roof hazards; set defensive collapse zone.' }
@@ -91,7 +91,7 @@ const QRH_CARDS = [
     specialConsiderations: null,
     additionalUnits: ['6635', '6691', '6677'],
     decisionMatrix: [
-      { condition: 'I-71 corridor or high-speed state highway (KY-53 / KY-153 / KY-146)', action: 'Establish upstream blocking position with Engine 6635; deploy traffic cones & high-vis vests.' },
+      { condition: 'I-71 corridor or high-speed state highway (KY-22 / KY-153 / KY-146)', action: 'Establish upstream blocking position with Engine 6635; deploy traffic cones, high-vis vests, consider portable speed bump.' },
       { condition: 'Confirmed entrapment / pin-in or heavy intrusion', action: 'Deploy hydraulic cutters/spreaders from Rescue 6688; pull 1¾" charged protection line.' },
       { condition: 'Critical trauma / prolonged extrication (>15 min)', action: 'Place Air Ambulance on standby early; pre-designate Landing Zone (LZ).' },
       { condition: 'Commercial semi-truck, tanker, or unknown cargo placard', action: 'Approach uphill/upwind; check DOT ERG placard before closing within 300 ft.' }
@@ -125,7 +125,7 @@ const QRH_CARDS = [
     specialConsiderations: null,
     additionalUnits: ['6635', '6677'],
     decisionMatrix: [
-      { condition: 'Cardiac arrest / CPR in progress', action: 'Deploy AED + high-performance pit-crew CPR immediately; assign airway & compressor roles.' },
+      { condition: 'Cardiac arrest / CPR in progress', action: 'Deploy AED, LUCAS DEVICE + high-performance pit-crew CPR immediately; assign airway & compressor roles.' },
       { condition: 'Bariatric patient or difficult rural extraction (woods/ravine)', action: 'Request Brush 6677 / UTV and additional manpower early for Stokes basket carryout.' },
       { condition: 'Scene unsafe (violent party, overdose, domestic, or roadway)', action: 'Stage clear until Law Enforcement clears scene; maintain visual exit.' },
       { condition: 'Extended transport unit ETA (>15 min) on critical patient', action: 'Initiate ALS intercept / Air Ambulance standby if time-critical stroke/STEMI/trauma.' }
@@ -135,8 +135,8 @@ const QRH_CARDS = [
       COMMAND_CHECKLIST_ITEM,
       { phase: 'BSI / Scene', text: 'Don gloves/eye protection; verify scene safety and pet containment.' },
       { phase: 'Primary', text: 'Assess ABCs, mental status (AVPU), and obtain full baseline vital signs.' },
-      { phase: 'Gear', text: 'Bring jump bag, O2, suction, and AED inside on initial entry.' },
-      { phase: 'Handoff', text: 'Prepare concise MIST/SBAR report and assist EMS crew with stretcher load.' }
+      { phase: 'Gear', text: 'Bring jump bag, O2, suction, LUCAS, and AED inside on initial entry.' },
+      { phase: 'Handoff', text: 'Prepare Medications & hand-off report and assist EMS crew with stretcher load.' }
     ]
   },
   {
@@ -808,7 +808,7 @@ function buildNotorietyMessage() {
   const card = getSelectedCard();
   const cad = state.cadAlert;
   const parts = [
-    'LJVFR CALL OF NOTORIETY (Station 66)',
+    'LJVFR CALL OF NOTORIETY (6600)',
     `Run: ${card.code} - ${card.title}`
   ];
   if (cad?.incidentId) parts.push(`CAD #${cad.incidentId}`);
@@ -994,7 +994,7 @@ function renderActiveCard() {
 }
 
 function buildSmsShareHref(url) {
-  const message = encodeURIComponent(`LJVFR Watchtower (Station 66 QRH & Dispatch): ${url}`);
+  const message = encodeURIComponent(`LJVFR Watchtower (6600 QRH & Dispatch): ${url}`);
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   return isIOS ? `sms:&body=${message}` : `sms:?body=${message}`;
 }
