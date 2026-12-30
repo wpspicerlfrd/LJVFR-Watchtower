@@ -3,7 +3,7 @@
  * Lake Jericho Volunteer Fire Department (6600)
  */
 
-const APP_VERSION = 'v5.7';
+const APP_VERSION = 'v5.8';
 
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
@@ -22,6 +22,7 @@ const DEPARTMENT_CONFIG = {
   name: 'Lake Jericho Volunteer Fire Department',
   shortName: 'LJVFR',
   station: '531 Lake Jericho Rd, Smithfield, KY',
+  stationCoords: { lat: 38.3526, lon: -85.3712 },
   apparatus: {
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' },
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
@@ -410,7 +411,8 @@ const STORAGE_KEYS = {
   LAST_CAD: 'ljvfr_watchtower_last_cad_v1',
   DISMISSED_CAD: 'ljvfr_watchtower_dismissed_cad_v1',
   THEME_MODE: 'ljvfr_watchtower_theme_mode_v1',
-  COORDS: 'ljvfr_watchtower_coords_v1'
+  COORDS: 'ljvfr_watchtower_coords_v1',
+  RESPONDER_PROFILE: 'ljvfr_watchtower_responder_v1'
 };
 
 const SHARE_APP_URL = (() => {
@@ -434,6 +436,8 @@ const state = {
   specialActive: true,
   checkedItems: safeJsonParse(localStorage.getItem(STORAGE_KEYS.CHECKS), {}),
   cadAlert: null,
+  responders: [],
+  isSubmittingResponse: false,
   dismissedCadSig: localStorage.getItem(STORAGE_KEYS.DISMISSED_CAD) || '',
   gasUrl: savedOverrideUrl || DEFAULT_GAS_URL,
   themeMode: ['auto', 'dark', 'light'].includes(savedThemeMode) ? savedThemeMode : 'auto',
@@ -612,6 +616,101 @@ function extractPost5Units(text = '') {
 function extractCadNumber(text = '') {
   const m = String(text || '').match(/\bCAD\s*#?\s*[:\-]?\s*(\d{4}-\d+|\d{6,})\b/i);
   return m ? m[1] : '';
+}
+
+function estimateStationEtaMinutes(lat, lon) {
+  const dest = DEPARTMENT_CONFIG.stationCoords;
+  const toRad = d => (d * Math.PI) / 180;
+  const R = 3958.8; // miles
+  const dLat = toRad(dest.lat - lat);
+  const dLon = toRad(dest.lon - lon);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat)) * Math.cos(toRad(dest.lat)) * Math.sin(dLon / 2) ** 2;
+  const airMiles = 2 * R * Math.asin(Math.sqrt(a));
+
+  if (airMiles < 0.15) return 'At Station';
+
+  // Rural winding factor (~1.3x) at ~40 mph average response speed
+  const estRoadMiles = airMiles * 1.3;
+  const mins = Math.max(1, Math.round((estRoadMiles / 40) * 60));
+  return `${mins} min`;
+}
+
+function getOneShotEta() {
+  if (!('geolocation' in navigator)) return Promise.resolve('N/A');
+
+  return new Promise(resolve => {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        localStorage.setItem(
+          STORAGE_KEYS.COORDS,
+          JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, ts: Date.now() })
+        );
+        resolve(estimateStationEtaMinutes(pos.coords.latitude, pos.coords.longitude));
+      },
+      () => resolve('N/A'),
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+    );
+  });
+}
+
+function getSavedResponderName() {
+  let name = (localStorage.getItem(STORAGE_KEYS.RESPONDER_PROFILE) || '').trim();
+  if (!name) {
+    const entered = window.prompt('Enter your Name or Radio # (e.g., 6603 / Smith):');
+    if (!entered || !entered.trim()) return '';
+    name = entered.trim();
+    localStorage.setItem(STORAGE_KEYS.RESPONDER_PROFILE, name);
+  }
+  return name;
+}
+
+async function submitRespondingStatus(changeName = false) {
+  if (!state.cadAlert || !state.gasUrl || state.isSubmittingResponse) return;
+
+  if (changeName) {
+    localStorage.removeItem(STORAGE_KEYS.RESPONDER_PROFILE);
+  }
+  const responderName = getSavedResponderName();
+  if (!responderName) return;
+
+  state.isSubmittingResponse = true;
+  renderCadBanner();
+
+  const eta = await getOneShotEta();
+  const incidentKey = state.cadAlert.incidentId || getCadSignature(state.cadAlert);
+
+  const entry = {
+    name: responderName,
+    eta,
+    timestamp: new Date().toISOString()
+  };
+  state.responders = [
+    ...state.responders.filter(r => r.name.toLowerCase() !== responderName.toLowerCase()),
+    entry
+  ];
+  state.isSubmittingResponse = false;
+  renderCadBanner();
+
+  try {
+    await fetch(state.gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'respond',
+        incidentKey,
+        name: responderName,
+        eta,
+        timestamp: entry.timestamp
+      })
+    });
+    showToast(`Marked Responding (Station ETA: ${eta})`);
+    setTimeout(pollGasEndpoint, 1200);
+  } catch {
+    showToast(`Responding logged locally (ETA: ${eta})`);
+  }
 }
 
 function normalizeCadPayload(raw = {}) {
@@ -831,6 +930,12 @@ function applyIncomingCad(rawPayload, sourceLabel = 'Active911 / Campbellsburg (
   if (!cad.callType && !cad.address && !cad.notes) return;
 
   const isSimulated = Boolean(options.isSimulated);
+  const prevKey = state.cadAlert?.incidentId || getCadSignature(state.cadAlert);
+  const nextKey = cad.incidentId || getCadSignature(cad);
+  if (prevKey && nextKey && prevKey !== nextKey) {
+    state.responders = [];
+  }
+
   state.cadAlert = { ...cad, sourceLabel, isSimulated };
 
   if (!isSimulated) {
@@ -916,6 +1021,39 @@ function renderCadBanner() {
           ${cad.units ? `<div><span class="font-bold text-slate-400 uppercase">CAD Units:</span> <span class="font-mono text-cyan-300 font-semibold">${escapeHtml(cad.units)}</span></div>` : ''}
         </div>
       ` : ''}
+
+      <div class="mt-3 pt-2.5 border-t border-red-500/30 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            id="respondStationBtn"
+            type="button"
+            ${state.isSubmittingResponse ? 'disabled' : ''}
+            class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow transition"
+          >
+            ${state.isSubmittingResponse ? 'Getting ETA...' : '🚒 Responding'}
+          </button>
+          <button
+            id="changeResponderIdBtn"
+            type="button"
+            class="text-[11px] text-slate-300 hover:text-white underline"
+            title="Change saved name or unit number"
+          >
+            ${escapeHtml(localStorage.getItem(STORAGE_KEYS.RESPONDER_PROFILE) || 'Set ID')}
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${state.responders.length === 0
+            ? `<span class="text-xs text-slate-400 italic">No members marked responding yet</span>`
+            : state.responders.map(r => `
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-950/90 border border-emerald-500/60 text-emerald-200 px-2.5 py-1 rounded-lg">
+                  <span>${escapeHtml(r.name)}</span>
+                  <span class="font-mono text-emerald-300">• ${escapeHtml(r.eta || 'N/A')}</span>
+                </span>
+              `).join('')
+          }
+        </div>
+      </div>
     </div>
   `;
 
@@ -926,8 +1064,17 @@ function renderCadBanner() {
       localStorage.setItem(STORAGE_KEYS.DISMISSED_CAD, sig);
     }
     state.cadAlert = null;
+    state.responders = [];
     localStorage.removeItem(STORAGE_KEYS.LAST_CAD);
     renderCadBanner();
+  });
+
+  document.getElementById('respondStationBtn')?.addEventListener('click', () => {
+    submitRespondingStatus(false);
+  });
+
+  document.getElementById('changeResponderIdBtn')?.addEventListener('click', () => {
+    submitRespondingStatus(true);
   });
 }
 
@@ -1009,7 +1156,6 @@ function buildNotorietyMessage() {
 
   return parts.join(' | ');
 }
-
 
 function buildGroupSmsHref(phones, message) {
   const digits = phones.map(p => p.replace(/[^+\d]/g, ''));
@@ -1262,7 +1408,14 @@ async function pollGasEndpoint() {
   try {
     const data = await fetchGasLatest(state.gasUrl);
     updateFeedIndicator(true);
-    if (!data || (!data.callType && !data.address && !data.type && !data.notes)) return;
+    if (!data) return;
+
+    if (Array.isArray(data.responders)) {
+      state.responders = data.responders;
+      if (state.cadAlert) renderCadBanner();
+    }
+
+    if (!data.callType && !data.address && !data.type && !data.notes) return;
     if (state.cadAlert?.isSimulated) return;
 
     const incomingSig = getCadSignature(data);
@@ -1476,6 +1629,7 @@ els.clearCadBtn?.addEventListener('click', () => {
     localStorage.setItem(STORAGE_KEYS.DISMISSED_CAD, sig);
   }
   state.cadAlert = null;
+  state.responders = [];
   localStorage.removeItem(STORAGE_KEYS.LAST_CAD);
   renderCadBanner();
   els.cadModal.classList.add('hidden');
