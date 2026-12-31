@@ -22,7 +22,7 @@ const DEPARTMENT_CONFIG = {
   name: 'Lake Jericho Volunteer Fire Department',
   shortName: 'LJVFR',
   station: '531 Lake Jericho Rd, Smithfield, KY',
-  stationCoords: { lat: 38.3526, lon: -85.3712 },
+  stationCoords: { lat: 38.4458155, lon: -85.2902995 },
   apparatus: {
     '6622': { label: 'Tanker 6622', role: 'Rural Water Supply' },
     '6635': { label: 'Engine 6635', role: '1st Due Pumper' },
