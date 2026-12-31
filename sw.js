@@ -2,12 +2,13 @@
  * LJVFR Watchtower — Service Worker
  */
 
-const SW_VERSION = 'v6.1';
+const SW_VERSION = 'v6.2';
 const CACHE_NAME = `ljvfr-watchtower-${SW_VERSION}`;
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './styles.css',
   './app.js',
   './manifest.json'
 ];
@@ -56,7 +57,7 @@ self.addEventListener('fetch', event => {
   // Only handle same-origin app shell files
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML, JS, and Manifest so updates land immediately
+  // Network-first for HTML, CSS, JS, and Manifest so updates land immediately
   event.respondWith(
     fetch(req)
       .then(networkRes => {
