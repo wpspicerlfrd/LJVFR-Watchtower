@@ -1,4 +1,4 @@
-/* LJVFR Watchtower — Mobile-First Tactical QRH Styles */
+/* LJVFR Watchtower — Mobile-First Tactical QRH Styles (v6.2) */
 
 :root {
   --wt-bg: #020617;
@@ -34,6 +34,37 @@ body {
 
 .wt-cad-alert {
   box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25), 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* High-contrast Member Responding Pill (Dark + Daylight Modes) */
+.wt-responder-pill {
+  background-color: #064e3b;
+  border: 1px solid #10b981;
+  color: #ecfdf5;
+}
+
+.wt-responder-pill .wt-responder-name {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.wt-responder-pill .wt-responder-eta {
+  color: #a7f3d0;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .wt-responder-pill {
+  background-color: #d1fae5;
+  border: 1.5px solid #059669;
+  color: #064e3b;
+}
+
+html[data-theme="light"] .wt-responder-pill .wt-responder-name {
+  color: #022c22;
+}
+
+html[data-theme="light"] .wt-responder-pill .wt-responder-eta {
+  color: #065f46;
 }
 
 .wt-toast {
