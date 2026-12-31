@@ -3,7 +3,7 @@
  * Lake Jericho Volunteer Fire Department (6600)
  */
 
-const APP_VERSION = 'v6.2';
+const APP_VERSION = 'v6.2.1';
 
 const DEFAULT_GAS_URL =
   'https://script.google.com/macros/s/AKfycbxRgK03S_wYCL7D2EOme_spoeXx7UaVgy689gum-EXbg7BTj_1N8rDPXRbe9-V5UabP/exec';
@@ -632,6 +632,24 @@ function getIncidentMatchKey(cad) {
   return getCadSignature(cad);
 }
 
+function parseEtaRank(eta = '') {
+  const s = String(eta || '').trim().toLowerCase();
+  if (s === 'at station') return 0;
+  const match = s.match(/^(\d+)\s*min/);
+  if (match) return parseInt(match[1], 10);
+  return 999;
+}
+
+function formatRelativeAge(iso = '') {
+  const ts = new Date(iso || 0).getTime();
+  if (!ts) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  return `${Math.floor(diffMin / 60)}h ago`;
+}
+
 function mergeServerResponders(serverList = [], incidentKey = '') {
   const now = Date.now();
   const validCutoff = now - RESPONDER_DISPLAY_TTL_MS;
@@ -649,7 +667,6 @@ function mergeServerResponders(serverList = [], incidentKey = '') {
     });
   });
 
-  // Preserve recent optimistic local check-ins while Apps Script commits
   Object.entries(state.localResponderOverrides).forEach(([key, localEntry]) => {
     if (!localEntry || now - localEntry.savedAt > LOCAL_RESPONDER_HOLD_MS) {
       delete state.localResponderOverrides[key];
@@ -666,9 +683,11 @@ function mergeServerResponders(serverList = [], incidentKey = '') {
     });
   });
 
-  const merged = Array.from(byName.values()).sort(
-    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-  );
+  const merged = Array.from(byName.values()).sort((a, b) => {
+    const rankDiff = parseEtaRank(a.eta) - parseEtaRank(b.eta);
+    if (rankDiff !== 0) return rankDiff;
+    return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+  });
 
   state.responders = merged;
   if (incidentKey) {
@@ -1101,37 +1120,53 @@ function renderCadBanner() {
         </div>
       ` : ''}
 
-      <div class="mt-3 pt-2.5 border-t border-red-500/30 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button
-            id="respondStationBtn"
-            type="button"
-            ${state.isSubmittingResponse ? 'disabled' : ''}
-            class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow transition"
-          >
-            ${state.isSubmittingResponse ? 'Getting ETA...' : '🚒 Responding'}
-          </button>
-          <button
-            id="changeResponderIdBtn"
-            type="button"
-            class="text-[11px] text-slate-300 hover:text-white underline"
-            title="Change saved name or unit number"
-          >
-            ${escapeHtml(localStorage.getItem(STORAGE_KEYS.RESPONDER_PROFILE) || 'Set ID')}
-          </button>
+      <div class="mt-3 pt-2.5 border-t border-red-500/30 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button
+              id="respondStationBtn"
+              type="button"
+              ${state.isSubmittingResponse ? 'disabled' : ''}
+              class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow transition"
+            >
+              ${state.isSubmittingResponse ? 'Getting ETA...' : '🚒 Responding'}
+            </button>
+            <button
+              id="changeResponderIdBtn"
+              type="button"
+              class="text-[11px] text-slate-300 hover:text-white underline"
+              title="Change saved name or unit number"
+            >
+              ${escapeHtml(localStorage.getItem(STORAGE_KEYS.RESPONDER_PROFILE) || 'Set ID')}
+            </button>
+          </div>
+
+          <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">
+            Station Proximity (${state.responders.length})
+          </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          ${state.responders.length === 0
-            ? `<span class="text-xs text-slate-400 italic">No members marked responding yet</span>`
-            : state.responders.map(r => `
-                <span class="wt-responder-pill inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg">
-                  <span class="wt-responder-name">${escapeHtml(r.name)}</span>
-                  <span class="wt-responder-eta font-mono">• ${escapeHtml(r.eta || 'N/A')}</span>
-                </span>
-              `).join('')
-          }
-        </div>
+        ${state.responders.length === 0
+          ? `<div class="text-xs text-slate-400 italic">No members marked responding yet</div>`
+          : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+              ${state.responders.map((r, idx) => {
+                const isAtStation = String(r.eta || '').toLowerCase() === 'at station';
+                const age = formatRelativeAge(r.timestamp);
+                return `
+                  <div class="wt-responder-pill ${isAtStation ? 'wt-at-station' : ''} flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="wt-responder-rank font-mono text-[10px] opacity-80">#${idx + 1}</span>
+                      <span class="wt-responder-name truncate">${escapeHtml(r.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0 font-mono">
+                      <span class="wt-responder-eta">${escapeHtml(r.eta || 'N/A')}</span>
+                      ${age ? `<span class="text-[10px] opacity-75">(${escapeHtml(age)})</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+        }
       </div>
     </div>
   `;
